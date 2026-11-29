@@ -1,6 +1,6 @@
 /* APK-only workspace shell. Public website styling/navigation stays unchanged. */
-.mobile-workspace-nav .apk-profile-tab{display:none}
-html[data-samerika-app="android"]{--app-nav-height:calc(70px + env(safe-area-inset-bottom))}
+.mobile-workspace-nav .apk-products-tab{display:none}
+html[data-samerika-app="android"]{--app-nav-height:calc(80px + env(safe-area-inset-bottom))}
 html[data-samerika-app="android"] body{padding-bottom:0}
 html[data-samerika-app-redirect="true"] body{visibility:hidden}
 html[data-samerika-app="android"] body :is(.solar-mobile-nav,.global-site-footer,.back-site){display:none}
@@ -11,8 +11,8 @@ html[data-samerika-app="android"] .mobile-workspace-nav button.active{color:#103
 html[data-samerika-app="android"] .mobile-workspace-nav button.active svg{color:#103b71}
 html[data-samerika-app="android"] body .workspace-header :is(.header-profile,.workspace-header-sign-out){display:none}
 html[data-samerika-app="android"] body .mobile-workspace-nav .workspace-more-tab{display:none}
-html[data-samerika-app="android"] body .mobile-workspace-nav .apk-profile-tab{display:flex}
-html[data-samerika-app="android"] .mobile-workspace-nav .apk-profile-tab[aria-current="page"]{color:#103b71;font-weight:750;background:#e4edff}
+html[data-samerika-app="android"] body .mobile-workspace-nav .apk-products-tab{display:flex}
+html[data-samerika-app="android"] .mobile-workspace-nav .apk-products-tab[aria-current="page"]{color:#103b71;font-weight:750;background:#e4edff}
 html[data-samerika-app="android"] .apk-profile{width:100%;max-width:560px;margin:0 auto;display:grid;gap:20px}
 html[data-samerika-app="android"] .apk-profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;padding:25px 16px 10px;overflow-wrap:anywhere;min-width:0}
 html[data-samerika-app="android"] .apk-profile-avatar{display:grid;place-items:center;width:80px;height:80px;border:5px solid #fff;border-radius:50%;background:linear-gradient(145deg,#154f8f,#072a57);box-shadow:0 8px 22px #153f7920;color:#fff;font-size:26px;font-weight:700;margin-bottom:14px}
@@ -49,3 +49,5 @@ html[data-samerika-app="android"] .portal-content{padding-bottom:calc(var(--app-
   html[data-samerika-app="android"] body .mobile-workspace-nav{display:none!important}
   html[data-samerika-app="android"] .portal-content{padding-bottom:0}
 }
+
+html[data-samerika-app="android"] .mobile-workspace-nav button>span{display:block;min-height:2.4em;text-align:center}
