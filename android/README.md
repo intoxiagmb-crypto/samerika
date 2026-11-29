@@ -1,6 +1,6 @@
 # Samerika Power Android app
 
-Installable Android shell for https://www.samerikapower.com/. Requires Android 10 or newer and an internet connection. The existing hosted website supplies the pages, login, database and document storage; no server secrets or business records are bundled into the APK. Website deployments appear automatically in the app.
+Installable Android workspace shell opening https://www.samerikapower.com/login. Requires Android 10 or newer and an internet connection. The existing hosted website supplies the pages, login, database and document storage; no server secrets or business records are bundled into the APK. Website deployments appear automatically in the app.
 
 Build from the repository root:
 
@@ -23,3 +23,5 @@ Android references: [WebView](https://developer.android.com/develop/ui/views/lay
 Release 1.0.1 (versionCode 2) embeds the bridge during compilation, moves cookie persistence and CSV decoding off the UI thread, and cleans up popup WebViews. Renderer termination uses the existing error/retry screen. The release uses the same signing certificate as 1.0.0, so install it as an update to receive the native changes. The UI, permissions and trusted origins are unchanged.
 
 See `docs/apk-performance-report.txt` for measured local comparisons, verification coverage and remaining device checks. `node scripts/benchmark-performance.mjs 5379602` reproduces the synthetic CPU/SQLite comparison; it does not measure Android startup or memory. Migration `0007_read_path_indexes.sql` must be applied to the live database separately in an authorized environment with the database connection configured.
+
+Release 1.0.2 (versionCode 3) starts at sign-in and removes public marketing navigation from the APK. Login leads to the existing role-scoped workspace. Native and hosted APK-only guards exclude public website pages while retaining quotation documents and API file downloads. Install this APK update for the native launch change. Tests were not run for 1.0.2 as requested; the web and signed APK builds were run.

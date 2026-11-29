@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { House, UsersRound, Handshake, Mail, LockKeyhole, Eye, EyeOff, LogIn, LoaderCircle, Leaf, Zap, Earth, ArrowLeft } from 'lucide-react';
+import { House, UsersRound, Handshake, Mail, LockKeyhole, Eye, EyeOff, LogIn, LoaderCircle, Leaf, Zap, Earth } from 'lucide-react';
 import { signIn } from '@/lib/sign-in.mjs';
 import { portalDestination } from '@/lib/portal-destination';
 import { useAndroidApp } from '@/hooks/use-android-app';
@@ -54,7 +54,6 @@ export default function ApkEcoLogin({ portal = 'company' }: { portal?: Portal })
   return <main className="apk-eco-login">
     <div className="eco-login-art">
       <Image src="/images/samerika-eco-login-reference.png" alt="Samerika Power — Powering a Greener Tomorrow, with a solar-powered home" fill sizes="(max-width: 540px) 100vw, 540px"/>
-      <Link href="/" className="eco-login-back" aria-label="Back to home"><ArrowLeft size={20}/></Link>
     </div>
     <section className="eco-login-card" aria-labelledby="eco-login-title">
       <header><h1 id="eco-login-title">Welcome Back!</h1><p>Login to access your dashboard</p><span aria-hidden="true"/></header>
@@ -71,11 +70,11 @@ export default function ApkEcoLogin({ portal = 'company' }: { portal?: Portal })
           setRemember(event.target.checked);
           if (!event.target.checked) { try { localStorage.removeItem(rememberedEmailKey); } catch {} }
         }}/><span>Remember email</span></label><button type="button" aria-expanded={help} aria-controls="eco-password-help" onClick={() => setHelp(!help)}>Forgot password?</button></div>
-        {help && <div className="eco-login-help" id="eco-password-help" role="status">Contact your company administrator to reset your password, then use the latest credentials they provide. <Link href="/enquiry?interest=callback" scroll={false}>Request a callback</Link></div>}
+        {help && <div className="eco-login-help" id="eco-password-help" role="status">Contact your company administrator to reset your password, then use the latest credentials they provide.</div>}
         {error && <p className="eco-login-error" role="alert">{error}</p>}
         <button className="eco-login-submit" disabled={busy} type="submit">{busy ? <LoaderCircle size={23} className="spin"/> : <LogIn size={23}/>} {busy ? 'Signing in…' : 'Login'}</button>
       </form>
-      <p className="eco-login-contact"><span>Don’t have an account?</span> <Link href="/enquiry?interest=callback" scroll={false}>Contact us</Link></p>
+      <p className="eco-login-contact">Need an account? Contact your company administrator.</p>
     </section>
     <footer className="eco-login-footer"><div><Leaf size={27}/><span>Clean energy</span></div><div><Zap size={27}/><span>Lower electricity bills</span></div><div><Earth size={27}/><span>Green future</span></div></footer>
   </main>;

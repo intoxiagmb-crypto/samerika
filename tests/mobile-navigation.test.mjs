@@ -13,6 +13,8 @@ function navigation(pathname,busy=false){
     compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},
   }).outputText;
   const load=name=>name==='next/link'?{__esModule:true,default:'a'}:name==='next/navigation'?{usePathname:()=>pathname}:
+    name==='react'?{useEffect:()=>{}}:name==='@/hooks/use-android-app'?{useAndroidApp:()=>false}:
+    name==='@/lib/app-presentation.mjs'?{isAppWorkspacePath:()=>true}:
     name==='lucide-react'?{}:require(name);
   const context={require:load,module,exports:module.exports,document:{querySelector:()=>busy?{}:null},
     PopStateEvent:class{constructor(type){this.type=type;}},window:{
@@ -24,7 +26,7 @@ function navigation(pathname,busy=false){
   return {calls,links:nav.props.children,click:href=>nav.props.children.find(link=>link.props.href===href).props.onClick({preventDefault:()=>calls.prevented++})};
 }
 
-test('APK navigation remains present on login, workspace, enquiry and shared quotes',()=>{
+test('browser navigation markup remains unchanged across existing routes',()=>{
   for(const path of ['/','/login/company','/portal','/enquiry','/quotation/token']) {
     const {links}=navigation(path);
     assert.deepEqual(Array.from(links,link=>link.props.href),['/','/projects','/calculator','/contact','/portal']);

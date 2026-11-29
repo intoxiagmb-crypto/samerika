@@ -26,7 +26,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
-    private static final String HOME = "https://www.samerikapower.com/";
+    private static final String HOME = "https://www.samerikapower.com/login";
     private static final int PICK_FILE = 101, SAVE_FILE = 102;
     // Cookie persistence can perform blocking disk I/O. It never owns an Activity.
     private static final ExecutorService COOKIE_IO = Executors.newSingleThreadExecutor();
@@ -48,6 +48,13 @@ public final class MainActivity extends Activity {
             && (uri.getPort() == -1 || uri.getPort() == 443)
             && ("www.samerikapower.com".equalsIgnoreCase(uri.getHost())
                 || "samerikapower.com".equalsIgnoreCase(uri.getHost()));
+    }
+
+    private static boolean workspaceUrl(String url) {
+        if (!trusted(url)) return false;
+        String path = Uri.parse(url).getPath();
+        return path != null && (path.equals("/login") || path.startsWith("/login/")
+            || path.equals("/portal") || path.startsWith("/quotation/") || path.startsWith("/api/"));
     }
 
     @Override public void onCreate(Bundle state) {
@@ -104,6 +111,7 @@ public final class MainActivity extends Activity {
                 return route(request.getUrl().toString());
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                if (trusted(url) && !workspaceUrl(url)) { view.stopLoading(); view.loadUrl(HOME); return; }
                 error.setVisibility(View.GONE);
                 if (trusted(url)) retryUrl = url;
                 progress.setVisibility(View.VISIBLE);
@@ -190,8 +198,9 @@ public final class MainActivity extends Activity {
         });
         web.setDownloadListener((url, agent, disposition, mime, size) -> download(url, disposition, mime));
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
-        if (state != null && trusted(state.getString("retryUrl"))) retryUrl = state.getString("retryUrl");
+        if (state != null && workspaceUrl(state.getString("retryUrl"))) retryUrl = state.getString("retryUrl");
         if (state == null || web.restoreState(state) == null) web.loadUrl(retryUrl);
+        else if (!workspaceUrl(web.getUrl())) { web.clearHistory(); web.loadUrl(HOME); }
     }
 
     private static void flushCookies() {
@@ -233,7 +242,11 @@ public final class MainActivity extends Activity {
     }
 
     private boolean route(String url) {
-        if (trusted(url)) return false;
+        if (trusted(url)) {
+            if (workspaceUrl(url)) return false;
+            if (web != null) web.loadUrl(HOME);
+            return true;
+        }
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme();
         if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)

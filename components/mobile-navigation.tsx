@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
+import { useAndroidApp } from '@/hooks/use-android-app';
+import { isAppWorkspacePath } from '@/lib/app-presentation.mjs';
 import { House, PanelsTopLeft, Calculator, Headphones, UserRound } from 'lucide-react';
 
 const links = [
@@ -14,6 +17,14 @@ const links = [
 
 export default function MobileNavigation({ withinDialog = false }: { withinDialog?: boolean }) {
   const pathname = usePathname();
+  const androidApp = useAndroidApp();
+  useEffect(() => {
+    if (!androidApp || withinDialog || isAppWorkspacePath(pathname)) return;
+    document.documentElement.setAttribute('data-samerika-app-redirect', 'true');
+    window.location.replace('/login');
+  }, [androidApp, pathname, withinDialog]);
+  // The APK uses the role-aware workspace menu, never public-site navigation.
+  if (androidApp) return null;
   // The root menu stays mounted on every route. Modal routes also render it
   // inside their focus trap, above the overlay covering the root menu.
   const isCurrent = (href: string) => href === '/portal'
