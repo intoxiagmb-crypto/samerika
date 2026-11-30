@@ -689,6 +689,48 @@ test('admin can publish and share a draft in one click with a real PDF; other ro
  assert.equal((await sharedQuotationPdfResponse(db,'invalid')).status,404);
 });
 
+test('private quotation downloads require access, work without a phone and do not publish drafts',async()=>{
+ const {privateQuotationPdfResponse}=await import('../lib/quotation-pdf.mjs');
+ const {db,s,u}=await setup();const {projectId}=await createProject(s,u);
+ const productId=await s.act(u.ADMIN,'product.create',{name:'Panel',brand:'Test',category:'Solar panel',capacity:1,price:100,taxRate:5,system:'On-grid',warranty:'Test'});
+ const id=await s.act(u.SALES,'quote.create',{projectId,items:[{productId,quantity:1}],validUntil:'2099-12-31'});
+ const quote=await s.one('SELECT * FROM records WHERE id=?',id);
+ await s.run('UPDATE records SET data=? WHERE id=?',JSON.stringify({...quote.data,customerDetails:{...quote.data.customerDetails,mobile:''}}),id);
+ await assert.rejects(privateQuotationPdfResponse(db,null,id),e=>e.status===401);
+ await assert.rejects(privateQuotationPdfResponse(db,{...u.SALES,id:'unassigned'},id),e=>e.status===403);
+ for(const user of [u.CUSTOMER,u.PARTNER])await assert.rejects(privateQuotationPdfResponse(db,user,id),e=>e.status===403);
+ for(const user of [u.ADMIN,u.SALES,u.MANAGER]){
+  const response=await privateQuotationPdfResponse(db,user,id);
+  assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'application/pdf');
+  assert.match(response.headers.get('Content-Disposition'),/^attachment;/);
+  assert.match(response.headers.get('Cache-Control'),/no-store/);
+  assert.equal(Buffer.from(await response.arrayBuffer()).subarray(0,5).toString(),'%PDF-');
+ }
+ assert.equal((await s.one('SELECT * FROM records WHERE id=?',id)).status,'Draft');
+ assert.equal(await s.one("SELECT * FROM settings WHERE key LIKE 'quotation-share:%'"),null);
+ await s.act(u.ADMIN,'record.update',{id,status:'Approved'});
+ await s.act(u.ADMIN,'record.update',{id,status:'Sent'});
+ for(const user of [u.CUSTOMER,u.PARTNER])assert.equal((await privateQuotationPdfResponse(db,user,id)).status,200);
+ await s.run('UPDATE projects SET data=json_set(data,\'$.deletedAt\',?) WHERE id=?',new Date().toISOString(),projectId);
+ await assert.rejects(privateQuotationPdfResponse(db,u.ADMIN,id),e=>e.status===404);
+});
+
+test('APK WhatsApp recipient selection retains approval, expiry and share revocation rules',async()=>{
+ const {createQuotationShare,getSharedQuotation,revokeQuotationShares}=await import('../lib/quotation-sharing.mjs');
+ const {db,s,u}=await setup();const {projectId}=await createProject(s,u);
+ const id=await s.createRecord(u.ADMIN,'quote',projectId,'Draft',{customer:'Test Customer',customerDetails:{mobile:''},total:10000,validUntil:'2099-12-31'});
+ const options={publish:true,chooseRecipient:true};
+ await assert.rejects(createQuotationShare(db,u.SALES,id,Date.now(),'https://solar.example.test',options),e=>e.status===403);
+ const share=await createQuotationShare(db,u.ADMIN,id,Date.now(),'https://solar.example.test',options);
+ assert.equal(new URL(share.whatsapp).pathname,'/');assert.equal(share.recipient.phone,null);
+ assert.ok(new URL(share.whatsapp).searchParams.get('text').includes(share.url));
+ const token=share.path.split('/').pop();assert.equal((await getSharedQuotation(db,token)).id,id);
+ await revokeQuotationShares(db,u.ADMIN,id);assert.equal(await getSharedQuotation(db,token),null);
+ const expired=await s.createRecord(u.ADMIN,'quote',projectId,'Draft',{customerDetails:{mobile:''},validUntil:'2000-01-01'});
+ await assert.rejects(createQuotationShare(db,u.ADMIN,expired,Date.now(),'https://solar.example.test',options),/expired/);
+ assert.equal((await s.one('SELECT * FROM records WHERE id=?',expired)).status,'Draft');
+});
+
 test('direct WhatsApp publication validates phone and expiry before changing the quotation',async()=>{
  const {createQuotationShare}=await import('../lib/quotation-sharing.mjs');
  const {db,s,u}=await setup();const {projectId}=await createProject(s,u);

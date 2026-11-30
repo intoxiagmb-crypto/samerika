@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {hashPassword,verifyPassword,login,logout,sessionUser,tokenHash} from '../lib/local-auth.mjs';
+import {hashPassword,verifyPassword,login,logout,sessionUser,tokenHash,renewAppSession,APP_SESSION_SECONDS,SESSION_SECONDS} from '../lib/local-auth.mjs';
 function setup(){const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON');for(const f of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL('../drizzle/'+f,import.meta.url),'utf8'));const db={prepare(sql){return {bind(...args){return {async first(){return sqlite.prepare(sql).get(...args)||null;},async run(){return sqlite.prepare(sql).run(...args);}};}};},async batch(stmts){sqlite.exec('BEGIN');try{const result=[];for(const s of stmts)result.push(await s.run());sqlite.exec('COMMIT');return result;}catch(e){sqlite.exec('ROLLBACK');throw e;}}};for(const [id,role] of [['agent','PARTNER'],['company','ADMIN'],['staff','SALES'],['manager','MANAGER'],['technical','TECHNICAL'],['verifier','VERIFIER'],['finance','FINANCE']]){sqlite.prepare("INSERT INTO users(id,email,name,role,status,created_at) VALUES(?,?,?,?,'Active',?)").run(id,id+'@example.test',id,role,new Date().toISOString());const {salt,hash}=hashPassword('A-test-passphrase!');sqlite.prepare('INSERT INTO local_credentials VALUES(?,?,?)').run(id,salt,hash);}return {db,sqlite};}
 test('password hashing uses random salts and rejects the wrong password',()=>{const a=hashPassword('correct'),b=hashPassword('correct');assert.notEqual(a.salt,b.salt);assert.notEqual(a.hash,b.hash);assert.equal(verifyPassword('correct',a.salt,a.hash),true);assert.equal(verifyPassword('wrong',a.salt,a.hash),false);});
 test('portal roles are checked server-side; forged and expired sessions are rejected',async()=>{const {db,sqlite}=setup();await assert.rejects(login(db,{email:'agent@example.test',password:'A-test-passphrase!',portal:'company'}),/incorrect/);await assert.rejects(login(db,{email:'company@example.test',password:'wrong',portal:'company'}),/incorrect/);const {token}=await login(db,{email:'AGENT@example.test',password:'A-test-passphrase!',portal:'agent'});assert.equal((await sessionUser(db,token)).role,'PARTNER');assert.equal(await sessionUser(db,'a'.repeat(64)),null);assert.equal(await sessionUser(db,'bad'),null);assert.equal(sqlite.prepare('SELECT token_hash FROM local_sessions').get().token_hash,tokenHash(token));sqlite.prepare('UPDATE local_sessions SET expires_at=0').run();assert.equal(await sessionUser(db,token),null);sqlite.close();});
@@ -18,4 +18,63 @@ test('company, staff and agent logins enforce separate roles',async()=>{
  }
  for(const account of ['company','agent'])await assert.rejects(login(db,{email:account+'@example.test',password:'A-test-passphrase!',portal:'staff'}),e=>e.status===401);
  sqlite.close();
+});
+
+test('APK sessions persist beyond the website timeout for admin, every staff role and partner',async t=>{
+ const {db,sqlite}=setup();t.after(()=>sqlite.close());
+ let now=Date.now();t.mock.method(Date,'now',()=>now);
+ const sessions=[];
+ for(const account of ['company','agent','staff','manager','technical','verifier','finance']){
+  const credentials={email:account+'@example.test',password:'A-test-passphrase!',portal:'auto'};
+  const app=await login(db,credentials,'',{androidApp:true});
+  const website=await login(db,credentials);
+  assert.equal(app.sessionSeconds,APP_SESSION_SECONDS);
+  assert.equal(website.sessionSeconds,SESSION_SECONDS);
+  sessions.push({account,app,website});
+ }
+ now+=13*60*60*1000;
+ for(const {account,app,website} of sessions){
+  assert.equal((await sessionUser(db,app.token)).id,account);
+  assert.equal(await sessionUser(db,website.token),null);
+  assert.equal(await renewAppSession(db,app.token),true);
+  assert.equal(sqlite.prepare('SELECT expires_at FROM local_sessions WHERE token_hash=?').get(tokenHash(app.token)).expires_at,now+APP_SESSION_SECONDS*1000);
+  await logout(db,app.token);
+  assert.equal(await renewAppSession(db,app.token),false);
+  assert.equal(await sessionUser(db,app.token),null);
+ }
+});
+
+test('APK renewal upgrades a valid older session but never restores expired or revoked access',async t=>{
+ const {db,sqlite}=setup();t.after(()=>sqlite.close());
+ let now=Date.now();t.mock.method(Date,'now',()=>now);
+ const credentials={email:'company@example.test',password:'A-test-passphrase!',portal:'company'};
+ const old=await login(db,credentials);
+ now+=11*60*60*1000;
+ assert.equal(await renewAppSession(db,old.token),true);
+ now+=2*60*60*1000;
+ assert.equal((await sessionUser(db,old.token)).role,'ADMIN');
+ sqlite.prepare("UPDATE users SET status='Suspended' WHERE id='company'").run();
+ assert.equal(await renewAppSession(db,old.token),false);
+ assert.equal(await sessionUser(db,old.token),null);
+ sqlite.prepare("UPDATE users SET status='Active' WHERE id='company'").run();
+ // Password reset revokes sessions using this same deletion.
+ sqlite.prepare("DELETE FROM local_sessions WHERE user_id='company'").run();
+ assert.equal(await renewAppSession(db,old.token),false);
+ const expired=await login(db,credentials,'',{androidApp:true});
+ now+=APP_SESSION_SECONDS*1000+1;
+ assert.equal(await renewAppSession(db,expired.token),false);
+ assert.equal(await sessionUser(db,expired.token),null);
+ assert.equal(await renewAppSession(db,'bad'),false);
+ assert.equal(await renewAppSession(db,'a'.repeat(64)),false);
+});
+
+test('APK customer sessions retain the original lifetime and are not extended',async t=>{
+ const {db,sqlite}=setup();t.after(()=>sqlite.close());
+ sqlite.prepare("UPDATE users SET role='CUSTOMER' WHERE id='agent'").run();
+ const session=await login(db,{email:'agent@example.test',password:'A-test-passphrase!',portal:'auto'},'',{androidApp:true});
+ assert.equal(session.sessionSeconds,SESSION_SECONDS);
+ const before=sqlite.prepare('SELECT expires_at FROM local_sessions WHERE token_hash=?').get(tokenHash(session.token)).expires_at;
+ assert.equal(await renewAppSession(db,session.token),false);
+ assert.equal(sqlite.prepare('SELECT expires_at FROM local_sessions WHERE token_hash=?').get(tokenHash(session.token)).expires_at,before);
+ assert.equal((await sessionUser(db,session.token)).role,'CUSTOMER');
 });

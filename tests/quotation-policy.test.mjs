@@ -25,3 +25,14 @@ test('WhatsApp uses saved customer number and URL-encodes the quotation message'
  assert.ok(url.searchParams.get('text').includes('https://example.test/quotation/secret'));
  assert.equal(url.searchParams.size,1);
 });
+
+test('APK recipient selection opens WhatsApp without requiring a saved phone',()=>{
+ const q={id:'Q-2',data:{customer:'Test Customer',customerDetails:{mobile:''},total:12345}};
+ assert.throws(()=>quotationWhatsAppUrl(q,'https://example.test/quotation/token/pdf'),/mobile number/);
+ const url=new URL(quotationWhatsAppUrl(q,'https://example.test/quotation/token/pdf',{chooseRecipient:true}));
+ assert.equal(url.hostname,'wa.me');assert.equal(url.pathname,'/');
+ assert.ok(url.searchParams.get('text').includes('Q-2'));
+ assert.ok(url.searchParams.get('text').includes('https://example.test/quotation/token/pdf'));
+ q.data.customerDetails.mobile='9876543210';
+ assert.equal(new URL(quotationWhatsAppUrl(q,'https://example.test/quotation/token/pdf',{chooseRecipient:true})).pathname,'/919876543210');
+});
