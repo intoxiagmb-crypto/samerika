@@ -51,6 +51,7 @@
   html[data-samerika-app="android"] .page-heading p { font-size: 14px; line-height: 1.6; margin-top: 6px; }
   html[data-samerika-app="android"] .page-heading .eyebrow { font-size: 11px; margin-bottom: 7px; }
   html[data-samerika-app="android"] .heading-actions { width: 100%; }
+  html[data-samerika-app="android"] .heading-actions:empty { display: none; }
   html[data-samerika-app="android"] .heading-actions .button { flex: 1 1 160px; }
   html[data-samerika-app="android"] .heading-actions .date-chip { max-width: 100%; min-height: 44px; font-size: 12px; }
   /* Products owns its controls below this heading; the empty shared action row must not reserve a gap. */
@@ -71,12 +72,19 @@
   html[data-samerika-app="android"] .toast>button { flex: 0 0 44px; width: 44px; min-height: 44px; }
 
   /* Record actions get their own row so Preview/Delete never overlap a name. */
-  html[data-samerika-app="android"] .table-toolbar { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; }
-  html[data-samerika-app="android"] .table-toolbar .search-field { width: 100%; min-width: 0; }
-  html[data-samerika-app="android"] .table-toolbar .search-field input { min-height: 46px; }
+  /* Explicit tracks avoid inherited flex sizing and auto margins separating the controls. */
+  html[data-samerika-app="android"] .table-toolbar { display: grid; grid-template-columns: minmax(0,1fr); align-items: stretch; justify-content: stretch; padding: 12px; gap: 10px; }
+  html[data-samerika-app="android"] .table-toolbar .search-field { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; flex: none; margin: 0; padding-inline: 12px; gap: 8px; }
+  html[data-samerika-app="android"] .table-toolbar .search-field>svg { flex: 0 0 18px; width: 18px; height: 18px; }
+  html[data-samerika-app="android"] .table-toolbar .search-field input { height: 46px; min-height: 46px; padding-block: 10px; }
   html[data-samerika-app="android"] .table-toolbar .search-field kbd { display: none; }
-  html[data-samerika-app="android"] .table-toolbar>div:last-child { flex-wrap: wrap; min-width: 0; }
-  html[data-samerika-app="android"] .table-toolbar :is(select,.lead-status-control) { flex: 1 1 160px; min-width: 0; max-width: 100%; }
+  html[data-samerika-app="android"] .table-toolbar>.record-filters { display: grid; grid-template-columns: minmax(0,1fr) 44px; align-items: center; justify-content: stretch; gap: 10px; width: 100%; min-width: 0; margin: 0; }
+  html[data-samerika-app="android"] .record-filters>svg { display: none; }
+  html[data-samerika-app="android"] .table-toolbar :is(.record-filters>select,.record-filters>.lead-status-control) { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; margin: 0; flex: none; }
+  html[data-samerika-app="android"] .record-filters>.project-list-filter { grid-column: 1/-1; }
+  html[data-samerika-app="android"] .table-toolbar :is(.record-filters>select,.record-filters .lead-status-trigger) { min-height: 44px; height: 44px; padding: 10px 12px; font-size: 14px; line-height: 1.4; border: 1px solid #c6d7ed; border-radius: 12px; background: #fff; color: #23416e; }
+  html[data-samerika-app="android"] .record-filters>.icon-button { grid-column: 2; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 1px solid #c6d7ed; border-radius: 12px; background: #fff; color: #23416e; }
+  html[data-samerika-app="android"] .record-filters>.icon-button>svg { width: 20px; height: 20px; }
   html[data-samerika-app="android"] .records-table { display: block; min-width: 0; white-space: normal; }
   html[data-samerika-app="android"] .records-table thead { display: none; }
   html[data-samerika-app="android"] .records-table tbody { display: grid; gap: 12px; }
