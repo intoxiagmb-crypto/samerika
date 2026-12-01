@@ -31,7 +31,9 @@ Release 1.0.3 (versionCode 4) adds **Share PDF** through the Android Sharesheet.
 It downloads the authorized quotation from the existing HTTPS company endpoint,
 then grants read-only access to one temporary PDF attachment. WhatsApp and other
 installed PDF-capable apps can be selected; the user chooses the contact and
-confirms sending. The customer-specific WhatsApp link action remains available.
+confirms sending. Both **Share PDF** and **Send on WhatsApp** use this attachment
+flow. The WhatsApp button no longer creates a public quotation link; select
+WhatsApp and the customer's contact in the share screen, then press Send.
 The same A4 template now supplies the website print view, PDF downloads and PDF
 attachments. Install this APK over the existing app to enable native sharing:
 https://www.samerikapower.com/downloads/Samerika-Power-1.0.3.apk
@@ -39,3 +41,9 @@ https://www.samerikapower.com/downloads/Samerika-Power-1.0.3.apk
 This release was compiled and signed with the existing release key. Automated
 and device tests were not run at the user's request. Native signing verification
 is part of producing the installable APK, not a device compatibility test.
+
+The hosted WhatsApp-button correction uses the existing 1.0.3 PDF bridge, so it
+does not require a new APK for users already on 1.0.3. Older APKs show an update
+message and retain Download PDF for manual attachment. Browsers that support
+file sharing prepare the PDF on the first tap and open the share screen on the
+second tap; other browsers download the PDF for manual attachment.

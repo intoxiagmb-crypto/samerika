@@ -6,34 +6,34 @@ html[data-samerika-app="android"] .apk-eco-login{display:flex;flex-direction:col
 html[data-samerika-app="android"] .eco-login-art{position:relative;aspect-ratio:941/625;flex-shrink:0;overflow:hidden;background:#dcf0ff}
 html[data-samerika-app="android"] .eco-login-art>img{object-fit:cover;object-position:center top}
 html[data-samerika-app="android"] .eco-login-back{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;width:40px;height:40px;display:grid;place-items:center;background:#ffffffd9;border:1px solid #ffffffcf;border-radius:50%;color:#103b71;box-shadow:0 2px 10px #13396a12}
-html[data-samerika-app="android"] .eco-login-card{position:relative;z-index:1;margin:-3px 12px 0;padding:20px 16px 19px;background:linear-gradient(145deg,#fff,#fbfcff);border-radius:34px;box-shadow:0 9px 25px #15457e24}
-html[data-samerika-app="android"] .eco-login-card>header{text-align:center;margin-bottom:15px}
-html[data-samerika-app="android"] .eco-login-card h1{color:#062c78;font-size:clamp(28px,8vw,38px);font-weight:800;line-height:1.15;letter-spacing:-1.1px;margin:0 0 6px}
-html[data-samerika-app="android"] .eco-login-card>header p{font-size:16px;line-height:1.45;color:#59647e;margin:0}
-html[data-samerika-app="android"] .eco-login-card>header>span{display:block;width:42px;height:3px;background:#ff8b00;border-radius:3px;margin:10px auto 0}
-html[data-samerika-app="android"] .eco-login-portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #d5e0ff;border-radius:17px;background:#edf1ff;margin-bottom:16px;min-height:49px;padding:0}
-html[data-samerika-app="android"] .eco-login-portals button{position:relative;border:0;background:transparent;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px;padding:9px 5px;color:#103a86;font-size:16px;font-weight:650;text-decoration:none;border-radius:16px;line-height:1.2}
+html[data-samerika-app="android"] .eco-login-card{position:relative;z-index:1;margin:-3px 12px 0;padding:16px;background:linear-gradient(145deg,#fff,#fbfcff);border-radius:34px;box-shadow:0 9px 25px #15457e24}
+html[data-samerika-app="android"] .eco-login-card>header{text-align:center;margin-bottom:12px}
+html[data-samerika-app="android"] .eco-login-card h1{color:#062c78;font-size:clamp(28px,7.8vw,36px);font-weight:800;line-height:1.15;letter-spacing:-1.1px;margin:0 0 4px}
+html[data-samerika-app="android"] .eco-login-card>header p{font-size:14px;line-height:1.4;color:#59647e;margin:0}
+html[data-samerika-app="android"] .eco-login-card>header>span{display:block;width:42px;height:3px;background:#ff8b00;border-radius:3px;margin:8px auto 0}
+html[data-samerika-app="android"] .eco-login-portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #d5e0ff;border-radius:17px;background:#edf1ff;margin-bottom:12px;min-height:46px;padding:0}
+html[data-samerika-app="android"] .eco-login-portals button{position:relative;border:0;background:transparent;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px 5px;color:#103a86;font-size:16px;font-weight:650;text-decoration:none;border-radius:16px;line-height:1.2}
 html[data-samerika-app="android"] .eco-login-portals button+button:before{content:'';position:absolute;left:0;height:22px;width:1px;background:#bacaf0}
 html[data-samerika-app="android"] .eco-login-portals button[aria-pressed=true]{background:linear-gradient(150deg,#087bea,#0034a0);box-shadow:0 5px 12px #0048b22b;color:#fff}
 html[data-samerika-app="android"] .eco-login-portals button[aria-pressed=true]:before,html[data-samerika-app="android"] .eco-login-portals button[aria-pressed=true]+button:before{display:none}
 html[data-samerika-app="android"] .eco-login-portals svg{flex-shrink:0}
 html[data-samerika-app="android"] .eco-customer-label{background:#edf1ff;border:1px solid #d5e0ff;border-radius:16px;padding:13px;text-align:center;font-size:16px;font-weight:650;margin:0 0 16px}
-html[data-samerika-app="android"] .eco-login-field{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;border:1px solid #c4d2f1;border-radius:17px;background:#fcfdff;margin-bottom:12px;color:#0c45a1;cursor:text}
+html[data-samerika-app="android"] .eco-login-field{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border:1px solid #c4d2f1;border-radius:17px;background:#fcfdff;margin-bottom:10px;color:#0c45a1;cursor:text}
 html[data-samerika-app="android"] .eco-login-field:focus-within{border-color:#0869d1;box-shadow:0 0 0 3px #0869d114}
 html[data-samerika-app="android"] .eco-login-field>svg{flex-shrink:0}
-html[data-samerika-app="android"] .eco-login-field input{min-width:0;flex:1;width:100%;height:52px;padding:12px 0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;outline:none;font:inherit;font-size:17px;color:#153d75;line-height:1.35}
+html[data-samerika-app="android"] .eco-login-field input{min-width:0;flex:1;width:100%;height:48px;padding:10px 0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;outline:none;font:inherit;font-size:17px;color:#153d75;line-height:1.35}
 html[data-samerika-app="android"] .eco-login-field input::placeholder{color:#76819b;opacity:1}
 html[data-samerika-app="android"] .eco-login-field>button{display:grid;place-items:center;flex:0 0 40px;height:44px;border:0;background:transparent;padding:0;color:#59647e;border-radius:10px;margin-right:-8px;cursor:pointer}
-html[data-samerika-app="android"] .eco-login-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:12px;margin:-2px 0 9px;font-size:14px;color:#59647e}
+html[data-samerika-app="android"] .eco-login-options{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:12px;margin:-2px 0 6px;font-size:14px;color:#59647e}
 html[data-samerika-app="android"] .eco-login-options>label{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer}
 html[data-samerika-app="android"] .eco-login-options input{width:19px;height:19px;margin:0;accent-color:#0753bd;flex-shrink:0}
 html[data-samerika-app="android"] .eco-login-options>button{border:0;background:transparent;color:#064fba;min-height:44px;padding:5px 0;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 html[data-samerika-app="android"] .eco-login-help{font-size:14px;line-height:1.55;background:#eef4ff;border:1px solid #cddcf7;border-radius:12px;color:#365379;padding:12px;margin-bottom:13px}
 html[data-samerika-app="android"] .eco-login-help a{color:#064fba;text-decoration:underline;display:inline-block;padding:5px 0}
 html[data-samerika-app="android"] .eco-login-error{color:#9c2436;font-size:14px;line-height:1.5;border:1px solid #f2cdd4;border-radius:12px;padding:12px;background:#fff4f6;margin:0 0 13px}
-html[data-samerika-app="android"] .eco-login-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;padding:12px;border:0;border-radius:30px;color:#fff;background:linear-gradient(115deg,#04479e,#0062cf);box-shadow:0 6px 15px #0750ac26;font:inherit;font-size:21px;font-weight:750;cursor:pointer}
+html[data-samerika-app="android"] .eco-login-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;padding:12px;border:0;border-radius:30px;color:#fff;background:linear-gradient(115deg,#04479e,#0062cf);box-shadow:0 6px 15px #0750ac26;font:inherit;font-size:21px;line-height:1.2;font-weight:750;cursor:pointer}
 html[data-samerika-app="android"] .eco-login-submit:disabled{opacity:.7;cursor:wait}
-html[data-samerika-app="android"] .eco-login-contact{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:8px;text-align:center;font-size:14px;color:#59647e;margin:13px 0 0;line-height:1.5}
+html[data-samerika-app="android"] .eco-login-contact{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:8px;text-align:center;font-size:12px;color:#59647e;margin:10px 0 0;line-height:1.4}
 html[data-samerika-app="android"] .eco-login-contact a{color:#064fba;font-weight:650;text-decoration:underline;text-underline-offset:3px;min-height:40px;display:inline-flex;align-items:center}
 html[data-samerika-app="android"] .eco-login-footer{position:relative;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:0;background:linear-gradient(115deg,#064ba7,#003c94);color:#fff;padding:24px 10px 20px;border-top:6px solid #ff9300;border-radius:45% 30% 0 0/13px 12px 0 0;margin-top:19px;flex:1;align-content:center}
 html[data-samerika-app="android"] .eco-login-footer>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;text-align:center;font-size:13px;line-height:1.35;padding:0 8px}
@@ -49,23 +49,27 @@ html[data-samerika-app="android"] .eco-login-sr{position:absolute;width:1px;heig
   html[data-samerika-app="android"] .eco-login-options,html[data-samerika-app="android"] .eco-login-options>button{font-size:13px}
 }
 
-/* Fixed app shell: switching roles never resizes the header or footer. */
-html[data-samerika-app="android"] body .apk-eco-login{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;max-width:540px;margin:0 auto;padding:0;display:grid;grid-template-rows:clamp(160px,30dvh,300px) minmax(0,1fr) auto;overflow:hidden;overscroll-behavior:none}
+/* One scroll surface keeps the entire form reachable on small screens and with
+   enlarged text. Role changes retain the same artwork and form geometry. */
+html[data-samerika-app="android"] body .apk-eco-login{position:fixed;inset:0;width:100%;height:100%;height:100dvh;min-height:0;max-width:540px;margin:0 auto;padding:0;display:grid;grid-template-rows:min(28dvh,66.4vw,358px) minmax(min-content,1fr) auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block:20px}
 html[data-samerika-app="android"] .eco-login-art{min-height:0;aspect-ratio:auto}
-html[data-samerika-app="android"] .eco-login-card{min-height:0;margin:-3px 12px 12px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;overflow-anchor:none;scrollbar-gutter:stable;scroll-padding:16px}
-html[data-samerika-app="android"] .eco-login-footer{flex:none;box-sizing:border-box;height:calc(96px + env(safe-area-inset-bottom));min-height:0;margin-top:0;padding:14px 10px calc(14px + env(safe-area-inset-bottom));align-content:center}
+html[data-samerika-app="android"] .eco-login-card{min-height:min-content;margin:-3px 12px 12px;overflow:visible;overflow-anchor:none}
+html[data-samerika-app="android"] .eco-login-footer{flex:none;box-sizing:border-box;min-height:calc(90px + env(safe-area-inset-bottom));margin-top:0;padding:14px 10px calc(14px + env(safe-area-inset-bottom));align-content:center}
 html[data-samerika-app="android"] .eco-login-portals button:disabled{cursor:wait}
 @media(max-height:650px){
-  html[data-samerika-app="android"] body .apk-eco-login{grid-template-rows:140px minmax(0,1fr) auto}
-  html[data-samerika-app="android"] .eco-login-footer{height:calc(84px + env(safe-area-inset-bottom));padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  html[data-samerika-app="android"] body .apk-eco-login{grid-template-rows:min(25dvh,66.4vw) minmax(min-content,1fr) auto}
+  html[data-samerika-app="android"] .eco-login-footer{min-height:calc(84px + env(safe-area-inset-bottom));padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   html[data-samerika-app="android"] .eco-login-footer>div{font-size:11px;gap:4px}
   html[data-samerika-app="android"] .eco-login-footer svg{width:21px;height:21px}
 }
 /* Give the form usable space in landscape and when the keyboard resizes WebView. */
 @media(max-height:500px){
-  html[data-samerika-app="android"] body .apk-eco-login{grid-template-rows:0 minmax(0,1fr) auto}
+  html[data-samerika-app="android"] body .apk-eco-login{grid-template-rows:0 minmax(min-content,1fr) auto}
   html[data-samerika-app="android"] .eco-login-art{visibility:hidden}
   html[data-samerika-app="android"] .eco-login-card{margin:8px 9px;border-radius:24px;padding:16px}
-  html[data-samerika-app="android"] .eco-login-footer{height:calc(56px + env(safe-area-inset-bottom));border-top-width:3px;border-radius:0;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  html[data-samerika-app="android"] .eco-login-footer{min-height:calc(56px + env(safe-area-inset-bottom));border-top-width:3px;border-radius:0;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   html[data-samerika-app="android"] .eco-login-footer svg{display:none}
 }
+
+html[data-samerika-app="android"] .eco-login-contact{overflow-wrap:anywhere;text-wrap:balance}
+html[data-samerika-app="android"] .eco-login-field input{scroll-margin-block:24px}

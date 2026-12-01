@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { House, UsersRound, Handshake, Mail, LockKeyhole, Eye, EyeOff, LogIn, LoaderCircle, Leaf, Zap, Earth } from 'lucide-react';
+import { ShieldCheck, UsersRound, Handshake, Mail, LockKeyhole, Eye, EyeOff, LogIn, LoaderCircle, Leaf, Zap, Earth } from 'lucide-react';
 import { signIn } from '@/lib/sign-in.mjs';
 import { portalDestination } from '@/lib/portal-destination';
 import { useAndroidApp } from '@/hooks/use-android-app';
@@ -11,8 +11,8 @@ import { useApkSession } from '@/hooks/use-apk-session';
 type Portal = 'company' | 'staff' | 'agent' | 'customer';
 const rememberedEmailKey = 'samerika-app-login-email';
 const portals = [
-  { id: 'company', label: 'Owner', href: '/login/company', icon: House },
-  { id: 'staff', label: 'Staff', href: '/login/staff', icon: UsersRound },
+  { id: 'company', label: 'Admin', href: '/login/company', icon: ShieldCheck },
+  { id: 'staff', label: 'Team', href: '/login/staff', icon: UsersRound },
   { id: 'agent', label: 'Partner', href: '/login/partner', icon: Handshake },
 ] as const;
 
