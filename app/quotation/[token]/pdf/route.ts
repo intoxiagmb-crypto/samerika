@@ -6,3 +6,5 @@ export async function GET(_request:Request,{params}:{params:Promise<{token:strin
  const {token}=await params;
  return sharedQuotationPdfResponse(getDatabase(),token);
 }
+
+export const maxDuration=60;

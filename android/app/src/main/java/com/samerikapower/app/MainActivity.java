@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ClipData;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -20,6 +21,12 @@ import android.webkit.*;
 import android.widget.*;
 import org.json.JSONObject;
 import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.UUID;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -38,6 +45,7 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> upload;
     private byte[] pendingSave;
     private boolean exportBusy;
+    private boolean pdfShareBusy;
     private boolean rendererGone;
     private String retryUrl = HOME;
 
@@ -188,6 +196,11 @@ public final class MainActivity extends Activity {
                     });
                     return true;
                 }
+                if ("samerika:share-pdf".equals(message)) {
+                    result.confirm("accepted");
+                    preparePdfShare(value);
+                    return true;
+                }
                 if ("samerika:save".equals(message)) {
                     result.confirm("");
                     prepareExport(value);
@@ -231,6 +244,93 @@ public final class MainActivity extends Activity {
                 runOnUiThread(() -> { if (!isDestroyed()) { exportBusy = false; toast("Unable to save this export."); } });
             }
         });
+    }
+
+    private void pdfShareResult(String id, String errorMessage) {
+        if (web == null || isDestroyed() || !trusted(web.getUrl())) return;
+        try {
+            JSONObject result = new JSONObject().put("id", id);
+            if (errorMessage != null) result.put("error", errorMessage);
+            web.evaluateJavascript("window.dispatchEvent(new CustomEvent('samerika:pdf-share-result',{detail:"
+                + result.toString() + "}));", null);
+        } catch (Exception ignored) { }
+    }
+
+    private void preparePdfShare(String value) {
+        String requestId = "";
+        try {
+            if (value == null || value.length() > 4096) throw new IllegalArgumentException();
+            JSONObject data = new JSONObject(value);
+            requestId = data.getString("id");
+            if (!requestId.matches("[a-f0-9-]{36}")) throw new IllegalArgumentException();
+            final String id = requestId;
+            if (pdfShareBusy) { pdfShareResult(id, "Another PDF is being prepared. Please wait."); return; }
+            String url = data.getString("url");
+            Uri uri = Uri.parse(url);
+            if (!trusted(url) || uri.getQuery() != null || uri.getFragment() != null
+                || uri.getPath() == null || !uri.getPath().matches("/api/quotations/[A-Za-z0-9-]+/pdf")) throw new IllegalArgumentException();
+            final String cookie = CookieManager.getInstance().getCookie(url);
+            final String agent = web.getSettings().getUserAgentString();
+            String requestedName = safeName(data.optString("name", "quotation.pdf"));
+            final String name = requestedName.endsWith(".pdf") ? requestedName : requestedName + ".pdf";
+            pdfShareBusy = true;
+            toast("Preparing quotation PDF…");
+            exportIo.execute(() -> {
+                HttpURLConnection connection = null;
+                File output = null;
+                try {
+                    connection = (HttpURLConnection)new URL(url).openConnection();
+                    connection.setInstanceFollowRedirects(false);
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(90000);
+                    connection.setRequestProperty("User-Agent", agent);
+                    if (cookie != null) connection.setRequestProperty("Cookie", cookie);
+                    if (connection.getResponseCode() != 200 || connection.getContentType() == null
+                        || !connection.getContentType().toLowerCase().startsWith("application/pdf")) throw new java.io.IOException();
+                    final int maxBytes = 16 * 1024 * 1024;
+                    if (connection.getContentLengthLong() > maxBytes) throw new java.io.IOException();
+                    File root = new File(getCacheDir(), "quotation-shares");
+                    root.mkdirs();
+                    // Keep previous attachments available while the recipient app reads them.
+                    File[] oldFolders = root.listFiles();
+                    if (oldFolders != null) for (File folder : oldFolders) {
+                        if (folder.lastModified() < System.currentTimeMillis() - 86400000L) {
+                            File[] files = folder.listFiles();
+                            if (files != null) for (File file : files) file.delete();
+                            folder.delete();
+                        }
+                    }
+                    String token = UUID.randomUUID().toString();
+                    File directory = new File(root, token);
+                    if (!directory.mkdirs()) throw new java.io.IOException();
+                    output = new File(directory, name);
+                    try (InputStream input = connection.getInputStream(); FileOutputStream out = new FileOutputStream(output)) {
+                        byte[] prefix = new byte[5];int count = 0;
+                        while (count < prefix.length) { int n=input.read(prefix,count,prefix.length-count);if(n<0)throw new java.io.IOException();count+=n; }
+                        if (!"%PDF-".equals(new String(prefix, java.nio.charset.StandardCharsets.US_ASCII))) throw new java.io.IOException();
+                        out.write(prefix);
+                        byte[] buffer = new byte[16384];int n;
+                        while ((n=input.read(buffer)) != -1) { count+=n;if(count>maxBytes)throw new java.io.IOException();out.write(buffer,0,n); }
+                    }
+                    final Uri attachment = new Uri.Builder().scheme("content").authority("com.samerikapower.app.quotations").appendPath(token).appendPath(name).build();
+                    runOnUiThread(() -> {
+                        pdfShareBusy = false;
+                        if (isDestroyed() || isFinishing()) return;
+                        try {
+                            Intent send = new Intent(Intent.ACTION_SEND).setType("application/pdf")
+                                .putExtra(Intent.EXTRA_STREAM, attachment).putExtra(Intent.EXTRA_TITLE, "Quotation PDF")
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            send.setClipData(ClipData.newRawUri("Quotation PDF", attachment));
+                            startActivity(Intent.createChooser(send, "Share quotation PDF"));
+                            pdfShareResult(id, null);
+                        } catch (ActivityNotFoundException e) { pdfShareResult(id, "No app is available to share PDF files."); }
+                    });
+                } catch (Exception e) {
+                    if (output != null) output.delete();
+                    runOnUiThread(() -> { pdfShareBusy=false;pdfShareResult(id, "Unable to prepare the PDF. Check your connection and try again."); });
+                } finally { if (connection != null) connection.disconnect(); }
+            });
+        } catch (Exception e) { pdfShareResult(requestId, "Unable to share this quotation."); }
     }
 
     private static void releaseWebView(WebView view) {

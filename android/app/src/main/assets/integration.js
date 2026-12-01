@@ -1,6 +1,22 @@
 (() => {
   if (window.__samerikaAndroid) return;
   window.__samerikaAndroid = true;
+  window.SamerikaNative = {
+    sharePdf: options => new Promise((resolve, reject) => {
+      const id = crypto.randomUUID();
+      let timer;
+      const finish = event => {
+        if (event.detail?.id !== id) return;
+        clearTimeout(timer);
+        window.removeEventListener('samerika:pdf-share-result', finish);
+        if (event.detail.error) reject(new Error(event.detail.error)); else resolve();
+      };
+      window.addEventListener('samerika:pdf-share-result', finish);
+      timer = setTimeout(() => finish({detail:{id,error:'PDF sharing timed out. Please try again.'}}), 120000);
+      const accepted = window.prompt('samerika:share-pdf', JSON.stringify({...options,id}));
+      if (accepted !== 'accepted') finish({detail:{id,error:'Unable to start PDF sharing.'}});
+    })
+  };
   window.print = () => window.prompt('samerika:print', '');
   const exportAnchor = anchor => {
     if (!anchor || !anchor.hasAttribute('download') || !anchor.href.startsWith('blob:')) return false;

@@ -17,3 +17,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return Response.json(result, { status: result.status, headers: { 'Cache-Control': 'private, no-store' } });
   }
 }
+
+export const maxDuration=60;

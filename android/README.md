@@ -25,3 +25,17 @@ Release 1.0.1 (versionCode 2) embeds the bridge during compilation, moves cookie
 See `docs/apk-performance-report.txt` for measured local comparisons, verification coverage and remaining device checks. `node scripts/benchmark-performance.mjs 5379602` reproduces the synthetic CPU/SQLite comparison; it does not measure Android startup or memory. Migration `0007_read_path_indexes.sql` must be applied to the live database separately in an authorized environment with the database connection configured.
 
 Release 1.0.2 (versionCode 3) starts at sign-in and removes public marketing navigation from the APK. Login leads to the existing role-scoped workspace. Native and hosted APK-only guards exclude public website pages while retaining quotation documents and API file downloads. Install this APK update for the native launch change. Tests were not run for 1.0.2 as requested; the web and signed APK builds were run.
+
+
+Release 1.0.3 (versionCode 4) adds **Share PDF** through the Android Sharesheet.
+It downloads the authorized quotation from the existing HTTPS company endpoint,
+then grants read-only access to one temporary PDF attachment. WhatsApp and other
+installed PDF-capable apps can be selected; the user chooses the contact and
+confirms sending. The customer-specific WhatsApp link action remains available.
+The same A4 template now supplies the website print view, PDF downloads and PDF
+attachments. Install this APK over the existing app to enable native sharing:
+https://www.samerikapower.com/downloads/Samerika-Power-1.0.3.apk
+
+This release was compiled and signed with the existing release key. Automated
+and device tests were not run at the user's request. Native signing verification
+is part of producing the installable APK, not a device compatibility test.
