@@ -68,3 +68,8 @@ body{color:var(--text)}em{color:#556f5c}.eyebrow{color:#596e5e;font-size:10px;le
 .quotation-terms-cms details p{margin-top:14px;overflow-wrap:anywhere;max-height:320px;overflow:auto;line-height:1.7}
 .quotation-terms-cms .button{min-height:48px}
 @media screen{.quotation-drawer .quotation-terms{display:none}}
+
+/* Keep item names and multiline specifications legible in previews and printed PDFs. */
+.quotation-paper .quotation-items td:nth-child(2)>strong,
+.quotation-paper .quotation-items td:nth-child(2)>p.preserve-lines{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+@media print{.quotation-paper .quotation-items td:nth-child(2)>strong{font-size:11px}}
