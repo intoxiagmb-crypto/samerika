@@ -1063,3 +1063,29 @@ test('quote enquiry rejects invalid bill ranges, amounts and explicitly declined
  }
  assert.equal((await s.all('SELECT * FROM leads')).length,0);
 });
+
+test('quotation terms CMS is admin-only, preserves settings and snapshots terms for every quotation author',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const productId=await s.act(u.ADMIN,'product.create',{name:'CMS test panel',brand:'Test',category:'Solar panel',capacity:1,price:100,taxRate:5,system:'On-grid',warranty:'Test'});
+ const values={projectId,items:[{productId,quantity:1}],validUntil:'2099-12-31'};
+ const previousId=await s.act(u.SALES,'quote.create',values);
+ const before=await s.settings();
+ for(const [role,user] of Object.entries(u))if(role!=='ADMIN')await assert.rejects(s.act(user,'quotation.terms',{quotationTerms:'Unauthorized'}),/permission/);
+ for(const quotationTerms of ['', '   ', 'x'.repeat(4001)])await assert.rejects(s.act(u.ADMIN,'quotation.terms',{quotationTerms}));
+ const approved='1. Company-approved payment schedule.\n2. Final scope is agreed in writing.';
+ await s.act(u.ADMIN,'quotation.terms',{quotationTerms:approved,company:'Ignored override',taxRate:99});
+ assert.deepEqual(await s.settings(),{...before,quotationTerms:approved});
+ for(const user of [u.ADMIN,u.SALES,u.MANAGER,u.PARTNER])assert.equal((await s.snapshot(user)).settings.quotationTerms,approved);
+ for(const user of [u.ADMIN,u.SALES,u.MANAGER]){
+  const id=await s.act(user,'quote.create',{...values,terms:'Client override'});
+  const quote=await s.one('SELECT * FROM records WHERE id=?',id);
+  assert.equal(quote.data.terms,approved);
+ }
+ assert.equal((await s.one('SELECT * FROM records WHERE id=?',previousId)).data.terms,'Company-approved terms');
+ const general={...await s.settings(),tagline:'Updated tagline'};delete general.quotationTerms;
+ await s.act(u.ADMIN,'settings',general);
+ assert.equal((await s.settings()).quotationTerms,approved);
+ assert.equal((await s.settings()).tagline,'Updated tagline');
+ assert.equal((await s.one("SELECT * FROM audit WHERE action='quotation.terms' AND actor_id=?",u.ADMIN.id)).entity_id,'company');
+ await assert.rejects(s.act(u.SALES,'quote.create',{...values,validUntil:''}));
+});

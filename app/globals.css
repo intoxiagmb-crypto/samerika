@@ -61,3 +61,10 @@ body{color:var(--text)}em{color:#556f5c}.eyebrow{color:#596e5e;font-size:10px;le
  .quotation-paper .quotation-bottom{break-inside:auto}
  .quotation-paper .quotation-totals{break-inside:avoid}
 }
+
+/* Quotation terms are managed centrally; shown on PDF/print, not the workspace screen. */
+.quotation-terms-cms details{margin:18px 0;border:1px solid var(--line,#dbe3ee);border-radius:12px;padding:14px}
+.quotation-terms-cms summary{cursor:pointer;font-weight:600;line-height:1.5;min-height:28px}
+.quotation-terms-cms details p{margin-top:14px;overflow-wrap:anywhere;max-height:320px;overflow:auto;line-height:1.7}
+.quotation-terms-cms .button{min-height:48px}
+@media screen{.quotation-drawer .quotation-terms{display:none}}
