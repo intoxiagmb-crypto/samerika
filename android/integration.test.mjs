@@ -5,18 +5,20 @@ import test from 'node:test';
 
 const script = readFileSync(new URL('./app/src/main/assets/integration.js', import.meta.url), 'utf8');
 function setup(size = 100) {
-  const calls = { prompts: [], fetches: [], alerts: [], originalClicks: 0 };
+  const calls = { prompts: [], fetches: [], alerts: [], originalClicks: 0, events: new Map() };
   class Anchor {
     constructor(href = 'blob:https://www.samerikapower.com/report') { this.href = href; this.download = 'report.csv'; }
     hasAttribute(name) { return name === 'download'; }
     click() { calls.originalClicks++; }
   }
   const window = {
-    prompt: (...args) => calls.prompts.push(args),
+    prompt: (...args) => { calls.prompts.push(args); return 'accepted'; },
+    addEventListener: (name, handler) => calls.events.set(name, handler),
+    removeEventListener: name => calls.events.delete(name),
     alert: value => calls.alerts.push(value),
   };
   const context = vm.createContext({
-    window, HTMLAnchorElement: Anchor,
+    window, HTMLAnchorElement: Anchor, crypto, setTimeout, clearTimeout,
     document: { addEventListener: (_, handler) => { calls.handler = handler; } },
     fetch: url => { calls.fetches.push(url); return Promise.resolve({ blob: () => Promise.resolve({ size, type: 'text/csv' }) }); },
     FileReader: class { readAsDataURL() { this.result = 'data:text/csv;base64,YQ=='; this.onload(); } },
@@ -57,4 +59,31 @@ test('user-clicked blob downloads use the same export handler', async () => {
   assert.equal(prevented, true);
   await flush();
   assert.equal(calls.prompts.length, 1);
+});
+
+
+test('native PDF bridge forwards WhatsApp target and resolves only its matching attachment result', async () => {
+  const { calls, window } = setup();
+  const promise = window.SamerikaNative.sharePdf({url:'https://www.samerikapower.com/api/quotations/Q-123/pdf',name:'quotation.pdf',target:'whatsapp'});
+  assert.equal(calls.prompts[0][0], 'samerika:share-pdf');
+  const payload = JSON.parse(calls.prompts[0][1]);
+  assert.equal(payload.target, 'whatsapp');
+  assert.equal(payload.url, 'https://www.samerikapower.com/api/quotations/Q-123/pdf');
+  assert.equal(payload.name, 'quotation.pdf');
+  const finish = calls.events.get('samerika:pdf-share-result');
+  finish({detail:{id:'another-request'}});
+  assert.equal(calls.events.size, 1);
+  finish({detail:{id:payload.id}});
+  await promise;
+  assert.equal(calls.events.size, 0);
+});
+
+test('native PDF preparation failure is surfaced without opening a link', async () => {
+  const { calls, window } = setup();
+  const promise = window.SamerikaNative.sharePdf({url:'https://www.samerikapower.com/api/quotations/Q-123/pdf',name:'quotation.pdf',target:'whatsapp'});
+  const payload = JSON.parse(calls.prompts[0][1]);
+  calls.events.get('samerika:pdf-share-result')({detail:{id:payload.id,error:'Unable to prepare the PDF.'}});
+  await assert.rejects(promise, /Unable to prepare the PDF/);
+  assert.equal(calls.prompts.length, 1);
+  assert.equal(calls.events.size, 0);
 });

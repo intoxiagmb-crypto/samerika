@@ -8,7 +8,7 @@ import {useAndroidApp} from '@/hooks/use-android-app';
 // Stored historical quotations have heterogeneous JSON data.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row=Record<string,any>;
-type NativeWindow=Window & {SamerikaNative?:{sharePdf:(options:{url:string;name:string})=>Promise<void>}};
+type NativeWindow=Window & {SamerikaNative?:{sharePdf:(options:{url:string;name:string;target?:ShareTarget})=>Promise<void>}};
 type ShareTarget='any'|'whatsapp';
 
 export function QuotationPrintButton(){
@@ -51,9 +51,9 @@ export default function QuotationActions({quote,role}:{quote:Row;role:string}){
    if(!response.ok)throw new Error(result.error||'Unable to prepare this quotation.');
    setPublished(true);
    if(androidApp&&native?.sharePdf){
-    await native.sharePdf({url:new URL(result.pdfPath,location.origin).href,name:result.fileName});
+    await native.sharePdf({url:new URL(result.pdfPath,location.origin).href,name:result.fileName,target});
     setNotice(target==='whatsapp'
-     ? 'Choose WhatsApp, select the customer’s contact and press Send. The quotation is attached as a PDF file.'
+     ? 'Select the customer’s contact in WhatsApp and press Send. If a share screen appears, choose WhatsApp. The quotation is attached as a PDF file.'
      : 'Choose an app and contact, then press Send. The PDF file is attached.');
    }else{
     const pdf=await fetch(result.pdfPath,{credentials:'same-origin'});

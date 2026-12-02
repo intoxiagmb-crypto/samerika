@@ -47,6 +47,7 @@ test('Send on WhatsApp prepares and attaches the quotation PDF, without creating
   assert.equal(ui.calls.native.length,1);
   assert.equal(ui.calls.native[0].url,'https://www.samerikapower.com/api/quotations/Q-123/pdf');
   assert.equal(ui.calls.native[0].name,'quotation-Q-123.pdf');
+  assert.equal(ui.calls.native[0].target,'whatsapp');
   assert.equal(ui.calls.navigation.length,0);
   assert.match(ui.text(),/quotation is attached as a PDF file/);
   assert.doesNotMatch(ui.text(),/Anyone with the link|Copy quotation link|message includes a link/);
@@ -68,6 +69,7 @@ test('Share PDF retains the same attachment flow',async()=>{
  const ui=setup();await ui.click('Share PDF');
  assert.equal(ui.calls.requests[0].data.action,'quote.file.prepare');
  assert.equal(ui.calls.native.length,1);
+ assert.equal(ui.calls.native[0].target,'any');
 });
 
 test('browser WhatsApp action shares an actual PDF File on the second tap, without a URL payload or phone requirement',async()=>{

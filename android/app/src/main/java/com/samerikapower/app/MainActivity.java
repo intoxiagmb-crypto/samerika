@@ -111,6 +111,11 @@ public final class MainActivity extends Activity {
         settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setUserAgentString(settings.getUserAgentString() + " SamerikaAndroid/1.0");
+        // Refresh pre-attachment website bundles once on upgrade, preserving sign-in cookies.
+        if (!getPreferences(MODE_PRIVATE).getBoolean("pdf_attachment_cache_v1", false)) {
+            web.clearCache(true);
+            getPreferences(MODE_PRIVATE).edit().putBoolean("pdf_attachment_cache_v1", true).apply();
+        }
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setWebViewClient(new WebViewClient() {
@@ -264,6 +269,8 @@ public final class MainActivity extends Activity {
             requestId = data.getString("id");
             if (!requestId.matches("[a-f0-9-]{36}")) throw new IllegalArgumentException();
             final String id = requestId;
+            final String target = data.optString("target", "any");
+            if (!"any".equals(target) && !"whatsapp".equals(target)) throw new IllegalArgumentException();
             if (pdfShareBusy) { pdfShareResult(id, "Another PDF is being prepared. Please wait."); return; }
             String url = data.getString("url");
             Uri uri = Uri.parse(url);
@@ -321,7 +328,16 @@ public final class MainActivity extends Activity {
                                 .putExtra(Intent.EXTRA_STREAM, attachment).putExtra(Intent.EXTRA_TITLE, "Quotation PDF")
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                             send.setClipData(ClipData.newRawUri("Quotation PDF", attachment));
-                            startActivity(Intent.createChooser(send, "Share quotation PDF"));
+                            if ("whatsapp".equals(target)) {
+                                // Both WhatsApp variants receive a real, read-only PDF attachment.
+                                try { startActivity(new Intent(send).setPackage("com.whatsapp")); }
+                                catch (ActivityNotFoundException missingWhatsApp) {
+                                    try { startActivity(new Intent(send).setPackage("com.whatsapp.w4b")); }
+                                    catch (ActivityNotFoundException missingBusiness) {
+                                        startActivity(Intent.createChooser(send, "Share quotation PDF"));
+                                    }
+                                }
+                            } else startActivity(Intent.createChooser(send, "Share quotation PDF"));
                             pdfShareResult(id, null);
                         } catch (ActivityNotFoundException e) { pdfShareResult(id, "No app is available to share PDF files."); }
                     });

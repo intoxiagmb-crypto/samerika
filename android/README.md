@@ -47,3 +47,14 @@ does not require a new APK for users already on 1.0.3. Older APKs show an update
 message and retain Download PDF for manual attachment. Browsers that support
 file sharing prepare the PDF on the first tap and open the share screen on the
 second tap; other browsers download the PDF for manual attachment.
+
+Release 1.0.4 (versionCode 5) supports a WhatsApp-specific PDF target. With the
+matching hosted update, **Send on WhatsApp** opens WhatsApp with the authenticated
+PDF attachment; WhatsApp Business is tried if WhatsApp is unavailable, followed by
+the Android share screen. **Share PDF** keeps the general share screen. The user
+selects the contact and confirms sending. No quotation URL or text payload is sent.
+Older 1.0.3 apps safely ignore the target and use the existing PDF share screen.
+The update clears cached website assets once while preserving sign-in cookies.
+Install the signed APK over the existing app and deploy the hosted changes for
+the direct WhatsApp target. Automated sharing tests, web compilation and APK
+compilation/signature verification do not replace a physical-device WhatsApp check.
