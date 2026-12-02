@@ -3,8 +3,9 @@
 import {useEffect, useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {Bell, Menu, X} from 'lucide-react';
+import {Bell, Download, Menu, X} from 'lucide-react';
 import Brand from './brand';
+import './public-header-download.css';
 
 export default function PublicHeader({about = false, projects = false, programs = false}: {about?: boolean; projects?: boolean; programs?: boolean}) {
   const [menu, setMenu] = useState(false);
@@ -29,6 +30,7 @@ export default function PublicHeader({about = false, projects = false, programs 
       <a href={`${home}#how-it-works`} className="sh-web-only">How it works</a>
       <Link href="/about#approach-title" className="sh-mobile-nav-link">How it works</Link>
       <a href={`${home}#faqs`}>FAQs</a>
+      <a href="/downloads/Samerika-Power.apk" download className="sh-nav-apk"><Download size={16} aria-hidden="true"/> Download APK</a>
       <Link href="/login" className="sh-nav-login">Sign in</Link>
     </nav>
     <Link href="/enquiry?property=Residential&program=pm-surya-ghar" scroll={false} className="sh-button sh-primary sh-header-cta">Apply for Subsidy</Link>

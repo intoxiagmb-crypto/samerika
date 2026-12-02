@@ -22,6 +22,7 @@ export default function SiteFooter() {
         </nav>
         <nav className="sh-site-footer-nav" aria-label="Helpful information footer navigation">
           <h3>Helpful links</h3>
+          <a href="/downloads/Samerika-Power.apk" download>Download Android APK</a>
           <a href="/#why-samerika">Why Samerika</a>
           <a href="/#how-it-works">How it works</a>
           <a href="/#faqs">FAQs & answers</a>

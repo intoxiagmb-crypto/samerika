@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
+from publish_release import publish_release
 
 ROOT = Path(__file__).resolve().parent
 SDK = Path(os.environ.get("ANDROID_HOME", "/opt/homebrew/share/android-commandlinetools"))
@@ -85,3 +86,6 @@ run(TOOLS / "apksigner", "verify", "--verbose", "--print-certs", apk)
 run(TOOLS / "zipalign", "-c", "4", apk)
 (OUTPUT / "Samerika-Power.apk.sha256").write_text(hashlib.sha256(apk.read_bytes()).hexdigest() + "  " + apk.name + "\n")
 print(f"\nCreated {apk} ({apk.stat().st_size:,} bytes)")
+
+release = publish_release(apk, SRC / "AndroidManifest.xml", ROOT.parent / "public/downloads")
+print(f"Website download staged: /downloads/Samerika-Power.apk (version {release['version']}). Deploy the website to publish it.")

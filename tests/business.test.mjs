@@ -1166,3 +1166,106 @@ test('lead deletion racing with project or first quotation creation rolls back a
   assert.ok((await s.one('SELECT * FROM leads WHERE id=?',id)).data.deletedAt);
  }
 });
+
+test('document deletion is admin-only and hides files, previews and reviews for every role',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const id=await s.upload(u.CUSTOMER,{projectId,documentType:'Electricity bill',name:'bill.pdf',mime:'application/pdf',size:10,key:'private-bill'});
+ const before=await s.one('SELECT * FROM records WHERE id=?',id);
+ for(const user of Object.values(u).filter(user=>user.role!=='ADMIN'))await assert.rejects(s.act(user,'document.delete',{id,version:before.version}),error=>error.status===403);
+ await assert.rejects(s.act({...u.ADMIN,status:'Suspended'},'document.delete',{id,version:before.version}),error=>error.status===403);
+ for(const version of [undefined,0,'1'])await assert.rejects(s.act(u.ADMIN,'document.delete',{id,version}),error=>error.status===409);
+ await s.act(u.ADMIN,'document.delete',{id,version:before.version});
+ const deleted=await s.one('SELECT * FROM records WHERE id=?',id);
+ assert.equal(deleted.status,'Deleted');assert.equal(deleted.data.deletedBy,u.ADMIN.id);assert.ok(deleted.data.deletedAt);
+ assert.equal(deleted.data.fileKey,'private-bill');
+ for(const user of Object.values(u)){
+  assert.ok(!(await s.snapshot(user)).records.some(record=>record.id===id));
+  await assert.rejects(s.fileAccess(user,id),error=>error.status===404);
+ }
+ await assert.rejects(s.act(u.ADMIN,'record.update',{id,status:'Verified'}),error=>error.status===404);
+ await assert.rejects(s.act(u.ADMIN,'document.delete',{id,version:deleted.version}),error=>error.status===404);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='document.delete'",id)).length,1);
+ const kyc=await s.one("SELECT * FROM records WHERE kind='kyc'");
+ await assert.rejects(s.act(u.ADMIN,'document.delete',{id:kyc.id,version:kyc.version}),error=>error.status===404);
+});
+
+test('deleted required documents stop counting toward Documentation and can be replaced',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const docs=[];
+ for(const documentType of DEFAULT_SETTINGS.requiredDocuments){
+  const id=await s.upload(u.CUSTOMER,{projectId,documentType,name:'document.pdf',mime:'application/pdf',size:10,key:documentType});
+  await s.act(u.VERIFIER,'record.update',{id,status:'Verified'});docs.push(await s.one('SELECT * FROM records WHERE id=?',id));
+ }
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ await s.act(u.ADMIN,'document.delete',{id:docs[0].id,version:docs[0].version});
+ const {requiredProjectDocuments,documentationStatus}=await import('../lib/documentation.mjs');
+ const raw=await s.all('SELECT * FROM records WHERE project_id=?',projectId);
+ assert.equal(documentationStatus(requiredProjectDocuments(DEFAULT_SETTINGS.requiredDocuments,raw)),'Pending');
+ await assert.rejects(s.act(u.ADMIN,'project.documentation',{id:projectId,version:project.version,status:'Completed',documents:docs.map(({id,version})=>({id,version}))}),error=>error.status===409);
+ const replacement=await s.upload(u.CUSTOMER,{projectId,documentType:DEFAULT_SETTINGS.requiredDocuments[0],name:'replacement.pdf',mime:'application/pdf',size:10,key:'replacement'});
+ const current=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const replacementDoc=await s.one('SELECT * FROM records WHERE id=?',replacement);
+ await s.act(u.ADMIN,'project.documentation',{id:projectId,version:current.version,status:'Completed',documents:[replacementDoc,docs[1]].map(({id,version})=>({id,version}))});
+ assert.equal((await s.one('SELECT * FROM records WHERE id=?',docs[0].id)).status,'Deleted');
+ assert.equal((await s.one('SELECT * FROM records WHERE id=?',replacement)).status,'Verified');
+});
+
+test('documents used as payment evidence are retained and deleted evidence cannot be reused',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const id=await s.upload(u.ADMIN,{projectId,documentType:'Payment evidence',name:'receipt.pdf',mime:'application/pdf',size:10,key:'receipt'});
+ const doc=await s.one('SELECT * FROM records WHERE id=?',id);
+ await s.act(u.FINANCE,'payment.create',{projectId,evidenceId:id,amount:100,reference:'PAY-1'});
+ await assert.rejects(s.act(u.ADMIN,'document.delete',{id,version:doc.version}),/retained as evidence/);
+ const unused=await s.upload(u.ADMIN,{projectId,documentType:'Payment evidence',name:'wrong.pdf',mime:'application/pdf',size:10,key:'wrong'});
+ await s.act(u.ADMIN,'document.delete',{id:unused,version:1});
+ await assert.rejects(s.act(u.FINANCE,'payment.create',{projectId,evidenceId:unused,amount:100,reference:'PAY-2'}),/Upload payment evidence/);
+});
+
+test('document deletion racing with payment creation rolls back the payment and its audit',async()=>{
+ const {db,s,u}=await setup();const {projectId}=await createProject(s,u);
+ const id=await s.upload(u.ADMIN,{projectId,documentType:'Payment evidence',name:'receipt.pdf',mime:'application/pdf',size:10,key:'receipt'});
+ const batch=db.batch.bind(db);let raced=false;
+ db.batch=async statements=>{
+  if(!raced&&statements[0].sql.startsWith('INSERT INTO records')&&statements[0].args[1]==='payment'){
+   raced=true;await s.act(u.ADMIN,'document.delete',{id,version:1});
+  }
+  return batch(statements);
+ };
+ await assert.rejects(s.act(u.FINANCE,'payment.create',{projectId,evidenceId:id,amount:100,reference:'PAY-RACE'}),error=>error.status===409);
+ assert.ok(raced);assert.equal((await s.all("SELECT * FROM records WHERE kind='payment'")).length,0);
+ assert.equal((await s.all("SELECT * FROM audit WHERE action='payment.created'")).length,0);
+});
+
+test('document deletion racing with a review does not remove the reviewed document or create a deletion audit',async()=>{
+ const {db,s,u}=await setup();const {projectId}=await createProject(s,u);
+ const id=await s.upload(u.ADMIN,{projectId,documentType:'Electricity bill',name:'bill.pdf',mime:'application/pdf',size:10,key:'bill'});
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const batch=db.batch.bind(db);let raced=false;
+ db.batch=async statements=>{
+  if(!raced&&statements[0].sql.startsWith("UPDATE records SET status='Deleted'")){
+   raced=true;await s.act(u.VERIFIER,'record.update',{id,status:'Verified'});
+  }
+  return batch(statements);
+ };
+ await assert.rejects(s.act(u.ADMIN,'document.delete',{id,version:1}),error=>error.status===409);
+ assert.ok(raced);assert.equal((await s.one('SELECT * FROM records WHERE id=?',id)).status,'Verified');
+ assert.equal((await s.one('SELECT * FROM projects WHERE id=?',projectId)).version,project.version);
+ assert.equal((await s.all("SELECT * FROM audit WHERE action='document.delete'")).length,0);
+});
+
+test('document deletion racing with a paid payout rolls back the payout and payment reference',async()=>{
+ const {db,s,u}=await setup();const {projectId}=await createProject(s,u);
+ const id=await s.upload(u.ADMIN,{projectId,documentType:'Payment evidence',name:'receipt.pdf',mime:'application/pdf',size:10,key:'receipt'});
+ const payout=await s.createRecord(u.ADMIN,'payout',projectId,'Pending',{},10000);
+ const batch=db.batch.bind(db);let raced=false;
+ db.batch=async statements=>{
+  if(!raced&&statements[0].sql.startsWith('UPDATE records SET status=?')&&statements[0].args[0]==='Paid'){
+   raced=true;await s.act(u.ADMIN,'document.delete',{id,version:1});
+  }
+  return batch(statements);
+ };
+ await assert.rejects(s.act(u.FINANCE,'record.update',{id:payout,status:'Paid',reference:'PAYOUT-RACE',evidenceId:id}),error=>error.status===409);
+ assert.ok(raced);assert.equal((await s.one('SELECT * FROM records WHERE id=?',payout)).status,'Pending');
+ assert.equal((await s.all("SELECT * FROM payment_references WHERE reference='PAYOUT-RACE'")).length,0);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='payout.updated'",payout)).length,0);
+});

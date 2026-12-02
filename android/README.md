@@ -58,3 +58,24 @@ The update clears cached website assets once while preserving sign-in cookies.
 Install the signed APK over the existing app and deploy the hosted changes for
 the direct WhatsApp target. Automated sharing tests, web compilation and APK
 compilation/signature verification do not replace a physical-device WhatsApp check.
+
+### Website download release process
+
+The permanent public download is `/downloads/Samerika-Power.apk`. Website header,
+homepage app section and footer all use this address. It is served as an attachment
+with `Cache-Control: no-store`; `latest.json` supplies the displayed version.
+After signature and alignment verification, `python3 android/build.py` automatically
+stages the versioned APK, latest alias, checksums and release metadata under
+`public/downloads/`. Increment both manifest versionName and versionCode for a new
+binary. Publishing a changed binary under an existing version or rolling back the
+latest version is rejected, preserving the current download.
+
+Commit and deploy the generated files with the source changes through the existing
+main → Vercel workflow. The website's prebuild check refuses missing or mismatched
+APKs, checksums or manifest versions. Local builds prepare the release; the website
+deployment makes it public. This updates the download, not installed applications:
+users still download and install an Android update themselves.
+
+Validation: `python3 android/test_publish_release.py` checks upgrade publication,
+version reuse/rollback protection and latest-file consistency;
+`node scripts/verify-apk-release.mjs` checks the actual staged release.
