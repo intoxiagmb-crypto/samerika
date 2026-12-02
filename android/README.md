@@ -61,7 +61,7 @@ compilation/signature verification do not replace a physical-device WhatsApp che
 
 ### Website download release process
 
-The permanent public download is `/downloads/Samerika-Power.apk`. The header download button has been removed; the direct download address remains available. It is served as an attachment
+The permanent public download is `/downloads/Samerika-Power.apk`. Download APK appears inside the website navigation menu, with no separate header download button. It is served as an attachment
 with `Cache-Control: no-store`; `latest.json` records the current release version.
 After signature and alignment verification, `python3 android/build.py` automatically
 stages the versioned APK, latest alias, checksums and release metadata under

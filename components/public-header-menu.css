@@ -1,0 +1,9 @@
+/* Use the menu drawer before the navigation items crowd the header. */
+@media (min-width:951px) and (max-width:1250px){
+ .sh-header .sh-navigation{display:none;position:absolute;left:0;right:0;top:100%;padding:20px 5%;background:white;box-shadow:0 20px 30px #092d6115;border-bottom:1px solid #dce7f3;flex-direction:column;align-items:stretch;gap:0}
+ .sh-header .sh-navigation.is-open{display:flex}
+ .sh-header .sh-navigation>a{font-size:14px;padding:13px 5px;border-bottom:1px solid #edf2f8}
+ .sh-header .sh-nav-login{border-left:0}
+ .sh-header .sh-header-cta{margin-left:auto}
+ .sh-header .sh-menu{display:grid;place-items:center;width:38px;height:44px;color:#092d61;flex-shrink:0}
+}
