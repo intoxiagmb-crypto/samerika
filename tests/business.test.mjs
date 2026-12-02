@@ -1089,3 +1089,80 @@ test('quotation terms CMS is admin-only, preserves settings and snapshots terms 
  assert.equal((await s.one("SELECT * FROM audit WHERE action='quotation.terms' AND actor_id=?",u.ADMIN.id)).entity_id,'company');
  await assert.rejects(s.act(u.SALES,'quote.create',{...values,validUntil:''}));
 });
+
+test('only active admins can delete leads; deleted leads disappear and cannot be edited or converted',async()=>{
+ const {s,u}=await setup();const id=await s.act(u.PARTNER,'lead.create',lead);
+ const before=await s.one('SELECT * FROM leads WHERE id=?',id);
+ for(const user of Object.values(u).filter(user=>user.role!=='ADMIN'))await assert.rejects(s.act(user,'lead.delete',{id,version:before.version}),error=>error.status===403);
+ await assert.rejects(s.act({...u.ADMIN,status:'Suspended'},'lead.delete',{id,version:before.version}),error=>error.status===403);
+ for(const version of [undefined,0,'1'])await assert.rejects(s.act(u.ADMIN,'lead.delete',{id,version}),error=>error.status===409);
+ await s.act(u.ADMIN,'lead.delete',{id,version:before.version});
+ const deleted=await s.one('SELECT * FROM leads WHERE id=?',id);
+ assert.equal(deleted.data.deletedBy,u.ADMIN.id);assert.ok(deleted.data.deletedAt);
+ assert.equal(deleted.version,before.version+1);assert.equal(deleted.partner_id,before.partner_id);
+ assert.deepEqual(deleted.data.activities,before.data.activities);
+ for(const user of Object.values(u)){
+  const snapshot=await s.snapshot(user);
+  assert.ok(!snapshot.leads.some(row=>row.id===id));
+  assert.ok(!snapshot.notifications.some(row=>row.entity_id===id));
+ }
+ for(const [action,input] of [['lead.update',{id,status:'Contacted'}],['lead.profile',{id,version:deleted.version,name:'Changed'}],['project.create',{leadId:id}],['quote.create',{customerId:id}],['lead.delete',{id,version:deleted.version}]])await assert.rejects(s.act(u.ADMIN,action,input),error=>error.status===404);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.delete'",id)).length,1);
+ // Deletion must not silently transfer the original referral to another account.
+ await assert.rejects(s.act(u.ADMIN,'lead.create',lead),error=>error.status===409);
+});
+
+test('lead deletion protects active projects and retains deleted project history and documents',async()=>{
+ const {s,u}=await setup();const {leadId:id,projectId}=await createProject(s,u);
+ const docId=await s.upload(u.CUSTOMER,{projectId,documentType:'Electricity bill',name:'bill.pdf',mime:'application/pdf',size:10,key:'retained-lead-document'});
+ const document=await s.one('SELECT * FROM records WHERE id=?',docId);
+ let customer=await s.one('SELECT * FROM leads WHERE id=?',id);
+ await assert.rejects(s.act(u.ADMIN,'lead.delete',{id,version:customer.version}),/Delete the active project/);
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ await s.act(u.ADMIN,'project.delete',{id:projectId,version:project.version});
+ customer=await s.one('SELECT * FROM leads WHERE id=?',id);
+ await s.act(u.ADMIN,'lead.delete',{id,version:customer.version});
+ assert.deepEqual(await s.one('SELECT * FROM records WHERE id=?',docId),document);
+ assert.equal((await s.snapshot(u.ADMIN)).deletedProjects[0].id,projectId);
+ await assert.rejects(s.fileAccess(u.CUSTOMER,docId),/Project not found/);
+ await s.act(u.ADMIN,'project.restore',{id:projectId,version:project.version+1});
+ assert.ok((await s.snapshot(u.ADMIN)).leads.some(row=>row.id===id));
+ assert.equal((await s.one('SELECT * FROM leads WHERE id=?',id)).data.deletedAt,undefined);
+ assert.equal((await s.fileAccess(u.CUSTOMER,docId)).data.fileKey,'retained-lead-document');
+});
+
+test('a concurrent lead edit prevents deletion, notification removal and deletion audit',async()=>{
+ const {db,s,u}=await setup();const id=await s.act(u.PARTNER,'lead.create',lead);
+ const before=await s.one('SELECT * FROM leads WHERE id=?',id);
+ const notifications=await s.all('SELECT * FROM notifications WHERE entity_id=?',id);
+ const batch=db.batch.bind(db);let raced=false;
+ db.batch=async statements=>{
+  if(!raced&&statements[0].sql.startsWith('UPDATE leads SET data=?')){
+   raced=true;await s.run('UPDATE leads SET version=version+1 WHERE id=?',id);
+  }
+  return batch(statements);
+ };
+ await assert.rejects(s.act(u.ADMIN,'lead.delete',{id,version:before.version}),error=>error.status===409);
+ assert.equal((await s.one('SELECT * FROM leads WHERE id=?',id)).data.deletedAt,undefined);
+ assert.deepEqual(await s.all('SELECT * FROM notifications WHERE entity_id=?',id),notifications);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.delete'",id)).length,0);
+});
+
+test('lead deletion racing with project or first quotation creation rolls back all new records',async()=>{
+ for(const action of ['project.create','quote.create']){
+  const {db,s,u}=await setup();const id=await s.act(u.ADMIN,'lead.create',lead);
+  const customer=await s.one('SELECT * FROM leads WHERE id=?',id);
+  const productId=await s.act(u.ADMIN,'product.create',{name:'Kit',brand:'Test',category:'Solar kit',capacity:3,price:150000,system:'On-grid',warranty:'As quoted'});
+  const batch=db.batch.bind(db);let raced=false;
+  db.batch=async statements=>{
+   if(!raced&&statements[0].sql.startsWith('INSERT INTO projects')){
+    raced=true;await s.act(u.ADMIN,'lead.delete',{id,version:customer.version});
+   }
+   return batch(statements);
+  };
+  await assert.rejects(s.act(u.ADMIN,action,{leadId:id,customerId:id,productId,validUntil:'2099-12-31'}),error=>error.status===409);
+  assert.ok(raced);assert.equal((await s.all('SELECT * FROM projects WHERE lead_id=?',id)).length,0);
+  assert.equal((await s.all("SELECT * FROM records WHERE kind='quote'")).length,0);
+  assert.ok((await s.one('SELECT * FROM leads WHERE id=?',id)).data.deletedAt);
+ }
+});
