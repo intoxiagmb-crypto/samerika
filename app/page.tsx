@@ -1,4 +1,3 @@
-import ApkDownload from '@/components/apk-download';
 import HomeFaqs from '@/components/home-faqs';
 import HomeEnquiryPopup from '@/components/home-enquiry-popup';
 import HomeBannerCarousel from '@/components/home-banner-carousel';
@@ -171,8 +170,6 @@ export default function HomePage() {
       </div>
       <HomeFaqs items={faqs}/>
     </section>
-
-    <ApkDownload/>
 
     <div className="sh-closing" id="get-in-touch">
       <section className="sh-invitation" aria-labelledby="invitation-heading"><div className="sh-invitation-card">

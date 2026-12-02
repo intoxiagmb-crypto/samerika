@@ -30,10 +30,10 @@ export default function PublicHeader({about = false, projects = false, programs 
       <a href={`${home}#how-it-works`} className="sh-web-only">How it works</a>
       <Link href="/about#approach-title" className="sh-mobile-nav-link">How it works</Link>
       <a href={`${home}#faqs`}>FAQs</a>
-      <a href="/downloads/Samerika-Power.apk" download className="sh-nav-apk"><Download size={16} aria-hidden="true"/> Download APK</a>
+      <Link href="/enquiry?property=Residential&program=pm-surya-ghar" scroll={false}>Apply for Subsidy</Link>
       <Link href="/login" className="sh-nav-login">Sign in</Link>
     </nav>
-    <Link href="/enquiry?property=Residential&program=pm-surya-ghar" scroll={false} className="sh-button sh-primary sh-header-cta">Apply for Subsidy</Link>
+    <a href="/downloads/Samerika-Power.apk" download className="sh-button sh-primary sh-header-cta"><Download size={16} aria-hidden="true"/> Download APK</a>
     <Link href="/portal?notifications=1" className="sh-mobile-notifications" aria-label="Open workspace notifications"><Bell size={21}/></Link>
     <button className="sh-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-controls="public-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
   </header>;
