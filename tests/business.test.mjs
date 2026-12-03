@@ -329,6 +329,58 @@ test('editing a website contact does not require missing survey details or quali
  await assert.rejects(s.act(u.SALES,'project.create',{leadId:before.id}),/Confirm site details/);
 });
 
+test('new lead edits save every intake field and conversion uses the updated requirements',async()=>{
+ const {s,u}=await setup();
+ const id=await s.act(u.SALES,'lead.create',lead);
+ const before=await s.one('SELECT * FROM leads WHERE id=?',id);
+ const changes={name:'Updated customer',mobile:'9876543222',email:'updated@example.test',customerBillNumber:'00123',applicationNumber:'APP-42',capacity:'5.5',monthlyBill:'3200',roofArea:'700',property:'Commercial',system:'Hybrid',address:'42 New Road',city:'Udaipur',state:'Rajasthan',pin:'313001',finance:'Cash',remarks:'Updated payment preference and site'};
+ await s.act(u.SALES,'lead.edit',{...changes,id,version:before.version,status:'Converted',owner_id:u.ADMIN.id,assignedTo:u.ADMIN.id,qualificationRequired:false});
+ const saved=await s.one('SELECT * FROM leads WHERE id=?',id);
+ for(const [key,value] of Object.entries(changes))assert.equal(saved.data[key],['capacity','monthlyBill','roofArea'].includes(key)?Number(value):value);
+ assert.equal(saved.name,changes.name);assert.equal(saved.mobile,changes.mobile);assert.equal(saved.customer_email,changes.email);
+ assert.equal(saved.owner_id,before.owner_id);assert.equal(saved.assigned_to,before.assigned_to);assert.equal(saved.status,'New');assert.equal(saved.version,before.version+1);
+ assert.match(saved.data.activities.at(-1).note,/capacity/);assert.match(saved.data.activities.at(-1).note,/finance/);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.edit'",id)).length,1);
+ await assert.rejects(s.act(u.SALES,'lead.edit',{id,version:before.version,name:'Stale edit'}),error=>error.status===409);
+ const projectId=await s.act(u.SALES,'project.create',{leadId:id});
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ assert.equal(project.data.name,changes.name);assert.equal(project.data.capacity,5.5);assert.equal(project.data.system,'Hybrid');assert.equal(project.data.finance,'Cash');assert.deepEqual(project.data.requiredApprovals,[]);
+ await assert.rejects(s.act(u.SALES,'lead.edit',{id,version:saved.version+1,finance:'Finance'}),/has a project/);
+ assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),project);
+});
+
+test('lead edits validate requirements and preserve access and duplicate-contact restrictions',async()=>{
+ const {s,u}=await setup();const id=await s.act(u.SALES,'lead.create',lead);
+ const before=await s.one('SELECT * FROM leads WHERE id=?',id),patch={id,version:before.version};
+ for(const role of ['CUSTOMER','PARTNER','TECHNICAL','VERIFIER','FINANCE'])await assert.rejects(s.act(u[role],'lead.edit',{...patch,finance:'Cash'}),error=>error.status===403);
+ await assert.rejects(s.act({...u.SALES,id:'unassigned'},'lead.edit',{...patch,finance:'Cash'}),error=>error.status===403);
+ for(const values of [{capacity:0},{capacity:''},{capacity:10001},{system:'Other'},{finance:'Other'},{finance:''},{name:''},{mobile:'123'},{email:'invalid'},{monthlyBill:-1},{roofArea:-1}])await assert.rejects(s.act(u.SALES,'lead.edit',{...patch,...values}));
+ await s.act(u.ADMIN,'lead.create',{...lead,mobile:'9876543333',email:'other@example.test'});
+ for(const values of [{mobile:'9876543333'},{email:'other@example.test'}])await assert.rejects(s.act(u.SALES,'lead.edit',{...patch,...values}),error=>error.status===409);
+ assert.deepEqual(await s.one('SELECT * FROM leads WHERE id=?',id),before);
+ await s.act(u.SALES,'lead.edit',{...patch,finance:'Cash'});
+ const cash=await s.one('SELECT * FROM leads WHERE id=?',id);
+ await s.act(u.SALES,'lead.edit',{id,version:cash.version,finance:'Finance'});
+ const projectId=await s.act(u.SALES,'project.create',{leadId:id});
+ assert.deepEqual((await s.one('SELECT * FROM projects WHERE id=?',projectId)).data.requiredApprovals,['Bank approval']);
+});
+
+test('lead edits keep unconfirmed website requirements optional and allow returned leads to change',async()=>{
+ const {s,db,u}=await setup();await submitPublicEnquiry(db,{...publicEnquiry,email:'',pin:''});
+ const before=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
+ await s.act(u.SALES,'lead.edit',{id:before.id,version:before.version,name:'Corrected website name',capacity:'',system:'',finance:''});
+ const after=await s.one('SELECT * FROM leads WHERE id=?',before.id);
+ assert.equal(after.data.capacity,null);assert.equal(after.data.system,'To be confirmed');assert.equal(after.data.finance,'To be confirmed');assert.equal(after.data.qualificationRequired,true);
+ await assert.rejects(s.act(u.SALES,'project.create',{leadId:before.id}),/Confirm site details/);
+ const {leadId,projectId}=await createProject(s,u);
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ await s.act(u.ADMIN,'project.delete',{id:projectId,version:project.version});
+ const returned=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ await s.act(u.SALES,'lead.edit',{id:leadId,version:returned.version,capacity:7,system:'Off-grid',finance:'Cash'});
+ assert.equal((await s.one('SELECT * FROM leads WHERE id=?',leadId)).data.capacity,7);
+ assert.equal((await s.one('SELECT * FROM projects WHERE id=?',projectId)).data.capacity,project.data.capacity);
+});
+
 test('customer bill and application numbers save as text and carry into the converted project',async()=>{
  const {s,u}=await setup();
  const leadId=await s.act(u.ADMIN,'lead.create',{...lead,customerBillNumber:' 0012/BILL-9 ',applicationNumber:' 0007/APP-5 '});
