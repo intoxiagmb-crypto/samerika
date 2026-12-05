@@ -1,0 +1,59 @@
+/* Projects use the blue welcome-card palette, with light text on web and APK. */
+.workspace .project-records-theme{
+  background:linear-gradient(120deg,#244f88 0%,#345f98 52%,#426da5 100%);
+  border-color:#7699c4;
+  color:#fff;
+  box-shadow:0 8px 24px #193e6e12;
+}
+.workspace .project-records-theme .table-toolbar{
+  background:#ffffff06;
+  border-color:#ffffff2e;
+}
+.workspace .project-records-theme .table-toolbar .search-field{
+  background:#ffffff12;
+  border-color:#ffffff45;
+  color:#fff;
+}
+.workspace .project-records-theme .table-toolbar .search-field input{
+  background:transparent;
+  color:#fff;
+}
+.workspace .project-records-theme .table-toolbar .search-field input::placeholder{color:#edf4ff;opacity:1}
+.workspace .project-records-theme .table-toolbar .search-field kbd{background:#ffffff12;border-color:#ffffff35;color:#edf4ff}
+.workspace .project-records-theme .table-toolbar .record-filters{color:#f5f8ff}
+.workspace .project-records-theme .table-toolbar .record-filters select,
+.workspace .project-records-theme .table-toolbar .record-filters>.icon-button{
+  background:#ffffff14;
+  color:#fff;
+  border-color:#ffffff40;
+  color-scheme:dark;
+}
+.workspace .project-records-theme .record-filters select option{background:#fff;color:#244b79}
+.workspace .project-records-theme .records-table th{background:#15345a32;border-color:#ffffff2e;color:#fff}
+.workspace .project-records-theme .records-table tbody tr{background:transparent;border-color:#ffffff35}
+.workspace .project-records-theme .records-table tbody tr:nth-child(even){background:#ffffff06}
+.workspace .project-records-theme .records-table td{background:transparent;color:#fff;border-color:#ffffff2b}
+.workspace .project-records-theme .records-table tr:hover td{background:#ffffff0d}
+.workspace .project-records-theme .records-table .table-name,
+.workspace .project-records-theme .records-table .icon-button,
+.workspace .project-records-theme .records-table .text-link{color:#fff}
+.workspace .project-records-theme .records-table td small,
+.workspace .project-records-theme .records-table td[data-label]::before{color:#f0f5ff}
+.workspace .project-records-theme .project-row-actions .project-delete{color:#fff}
+.workspace .project-records-theme .project-row-actions .project-delete svg{color:#ffd0c5}
+.workspace .project-records-theme .project-current-status,
+.workspace .project-records-theme .badge{background:#ffffff12;border-color:#ffffff65;color:#fff}
+.workspace .project-records-theme .project-current-status>span{background:#ffda8f}
+.workspace .project-records-theme .project-current-status.is-done{background:#0e694633;border-color:#a3dec2;color:#fff}
+.workspace .project-records-theme .project-current-status.is-done>span{background:#a8edc9}
+.workspace .project-records-theme .project-current-status.is-held,
+.workspace .project-records-theme .badge.red{background:#9b332d33;border-color:#ffc3b7;color:#fff}
+.workspace .project-records-theme .project-current-status.is-held>span{background:#ffc3b7}
+.workspace .project-records-theme .table-footer{background:#173a651a;border-color:#ffffff2e;color:#f0f5ff}
+.workspace .project-records-theme .empty,
+.workspace .project-records-theme .empty :is(h3,p,svg){color:#f5f8ff}
+.workspace .project-records-theme :is(button,input,select):focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:900px){
+  .workspace .project-records-theme .records-table tbody tr{background:#ffffff09;border-color:#ffffff3b}
+  .workspace .project-records-theme .records-table tbody tr:nth-child(even){background:#ffffff0e}
+}
