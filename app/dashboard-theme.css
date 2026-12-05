@@ -19,10 +19,6 @@
 .workspace .eco-welcome p{color:#e4efff;font-size:14px;line-height:1.65;margin:0}
 .workspace .eco-welcome button{display:inline-flex;align-items:center;gap:12px;padding:10px 17px;min-height:42px;border:1px solid var(--brand-orange);border-radius:999px;background:var(--brand-orange);color:#102b58;font-size:12px;font-weight:750;margin-top:18px}
 .workspace .eco-welcome button:hover{background:#ed7800;border-color:#ed7800}
-.workspace .eco-leaves{position:absolute;right:-7px;bottom:-10px;width:100px;height:140px;transform:rotate(-15deg);z-index:1;pointer-events:none}
-.workspace .eco-leaves i{position:absolute;width:47px;height:91px;border-radius:100% 0 100% 0;background:linear-gradient(140deg,#ffc15b,#f07800);transform:rotate(-35deg);bottom:0;left:10px}
-.workspace .eco-leaves i:nth-child(2){left:44px;bottom:30px;transform:rotate(20deg)}
-.workspace .eco-leaves i:nth-child(3){left:27px;bottom:75px;width:33px;height:70px;transform:rotate(8deg)}
 .workspace .eco-totals{grid-area:totals;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .workspace .eco-total{--metric:#0969e6;--metric-soft:#e4f0ff;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:11px;width:100%;padding:19px 15px;min-height:100px;text-align:left;background:#fff;border:1px solid #dce7f7;border-radius:19px;box-shadow:0 3px 10px #244e8110}
 .workspace .eco-total:after{content:'';position:absolute;bottom:-32px;right:-18px;width:72%;height:52px;background:var(--metric-soft);border:1px solid color-mix(in srgb,var(--metric) 22%,transparent);border-radius:50% 65% 0 0;transform:rotate(-8deg);z-index:-1}
@@ -138,7 +134,6 @@
  .workspace .eco-welcome p{font-size:13px;max-width:90%}
  .workspace .eco-welcome-kicker{font-size:9px;letter-spacing:.8px}
  .workspace .eco-welcome button{min-height:44px}
- .workspace .eco-leaves{width:70px;height:100px;opacity:.7;right:-15px}
  .workspace .eco-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .workspace .eco-total{padding:15px 11px;min-height:100px;gap:9px;border-radius:17px}
  .workspace .eco-total:last-child:nth-child(odd){grid-column:1/-1}
