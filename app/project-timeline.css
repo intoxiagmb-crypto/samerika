@@ -31,6 +31,9 @@
 .project-payment-balance output{font-size:15px;font-weight:650;color:#206248;overflow-wrap:anywhere;text-align:right}
 .project-timeline .project-payment-form .project-payment-save{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:42px;padding:9px 12px;border:1px solid #cbdcf0;border-radius:8px;background:#f0f5fc;color:#254f83;font-size:12px;line-height:1.4;font-weight:600;box-shadow:none}
 .project-payment-save svg{flex-shrink:0}
+.project-timeline .project-payment-form .project-payment-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:12px 0 0;padding:8px 12px;border:1px dashed #b9cde5;border-radius:8px;background:#edf4fc;color:#254f83;font-size:12px;font-weight:600;box-shadow:none}
+.project-payment-add svg{flex-shrink:0}
+.project-payment-add:focus-visible{outline:2px solid #397bc3;outline-offset:2px}
 .project-timeline .project-payment-summary>div{display:block;padding:0;border:0;min-width:0}.project-payment-summary dt{font-size:11px;color:#64748b}.project-payment-summary dd{font-size:13px;margin:5px 0 0;overflow-wrap:anywhere}
 @media(max-width:540px){
  .project-material-checklist{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr}
