@@ -18,11 +18,25 @@
 .project-material-item{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 11px;border:1px solid #d3deed;border-radius:8px;background:#fff;font-size:12px;overflow-wrap:anywhere}
 .project-timeline .project-material-item input[type=checkbox]{flex:0 0 21px;width:21px;height:21px;min-height:21px;padding:0;margin:0;accent-color:#166534;cursor:pointer}
 .project-material-mark{display:grid;place-items:center;flex:0 0 21px;height:21px;border:1px solid #94a3b8;border-radius:4px;color:#166534}.project-material-mark.is-checked{background:#eaf5ec;border-color:#166534}
-.project-payment-form,.project-payment-summary{margin:14px 0;padding:14px;border:1px solid #d3deed;border-radius:10px;background:#f8fafc}
-.project-payment-grid,.project-payment-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.project-payment-grid label{display:flex;flex-direction:column;min-width:0;font-size:12px;color:#344e76;line-height:1.5}
-.project-payment-grid label:first-child{grid-column:1/-1}.project-payment-grid label span{min-height:36px}
-.project-timeline .project-payment-grid input{box-sizing:border-box;min-width:0;max-width:100%;background:#fff;margin-top:4px}
-.project-payment-balance{display:flex;justify-content:space-between;gap:10px;margin:16px 0;font-size:13px}.project-payment-balance output{font-weight:600}
+/* Compact payment rows: each receipt amount stays beside its date on mobile too. */
+.project-payment-form,.project-payment-summary{margin:12px 0;padding:12px;border:1px solid #d9e3ef;border-radius:12px;background:#f8fafc}
+.project-payment-grid,.project-payment-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end}
+.project-payment-grid label{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:11px;font-weight:500;color:#526a87;line-height:1.4}
+.project-payment-grid label:first-child{grid-column:1/-1}
+.project-payment-grid label span{display:flex;align-items:end;min-height:30px}
+.project-payment-grid label:first-child span{min-height:0}
+.project-timeline .project-payment-grid input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;background:#fff;border:1px solid #d5dfeb;border-radius:8px;margin:0;padding:9px 10px;font-size:15px;line-height:1.4;color:#244b76;box-shadow:none}
+.project-timeline .project-payment-grid input:focus-visible{outline:2px solid #397bc333;outline-offset:1px;border-color:#4e85bd}
+.project-payment-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:9px 11px;border:1px solid #d9e9e1;border-radius:8px;background:#eef7f2;font-size:12px;color:#496b5a}
+.project-payment-balance output{font-size:15px;font-weight:650;color:#206248;overflow-wrap:anywhere;text-align:right}
+.project-timeline .project-payment-form .project-payment-save{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:42px;padding:9px 12px;border:1px solid #cbdcf0;border-radius:8px;background:#f0f5fc;color:#254f83;font-size:12px;line-height:1.4;font-weight:600;box-shadow:none}
+.project-payment-save svg{flex-shrink:0}
 .project-timeline .project-payment-summary>div{display:block;padding:0;border:0;min-width:0}.project-payment-summary dt{font-size:11px;color:#64748b}.project-payment-summary dd{font-size:13px;margin:5px 0 0;overflow-wrap:anywhere}
-@media(max-width:540px){.project-material-checklist{grid-template-rows:none;grid-auto-flow:row}.project-material-checklist,.project-payment-grid,.project-payment-summary{grid-template-columns:1fr}.project-payment-grid label span{min-height:0}.project-payment-grid input{font-size:16px}.project-payment-form{padding:12px}.project-payment-form button{width:100%}}
+@media(max-width:540px){
+ .project-material-checklist{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr}
+ .project-payment-form,.project-payment-summary{padding:10px}
+ .project-payment-grid{gap:10px 8px}
+ .project-timeline .project-payment-grid input{padding:8px;font-size:16px}
+ .project-timeline .project-payment-grid input[type=date],html[data-samerika-app="android"] .workspace .project-timeline .project-payment-grid input[type=date]{font-size:14px;padding:8px 5px;letter-spacing:-.2px}
+ .project-timeline .project-payment-form .project-payment-save,html[data-samerika-app="android"] .workspace .project-timeline .project-payment-form .project-payment-save{min-height:44px;padding:9px 10px;font-size:12px}
+}
