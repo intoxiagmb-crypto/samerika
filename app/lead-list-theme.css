@@ -18,6 +18,12 @@
 .workspace .leads-overview .projects-overview-table-wrap{margin:0 14px;border:1px solid #e6ecf6;border-radius:14px;overflow:hidden;overflow-x:auto}
 .workspace .leads-overview .projects-overview-table thead{background:#eaf0fb;color:#334c70}
 .workspace .leads-overview .projects-overview-table th{font-size:11px;font-weight:750;text-transform:uppercase;padding-block:18px}
+.workspace .leads-overview .projects-overview-table{min-width:1040px}
+.lead-creator{display:flex;align-items:center;gap:8px;min-width:0;max-width:250px;text-align:left}
+.lead-creator-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#fff0df;color:#a95305}
+.lead-creator-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lead-creator-copy strong{font-size:12px;line-height:1.5;color:#294568;font-weight:650;overflow-wrap:anywhere}
+.lead-creator-copy small{font-size:11px;line-height:1.4;color:#647a97}
 .workspace .leads-overview .projects-overview-table td{padding-block:22px}
 .workspace .leads-overview .projects-overview-table tbody tr:last-child td{border-bottom:0}
 .workspace .leads-overview .projects-avatar{background:#0562e8;width:45px;height:45px;flex-basis:45px;font-size:19px}
@@ -44,6 +50,10 @@
  .workspace .leads-overview .lead-status-trigger{font-size:14px}
  .workspace .leads-overview .projects-overview-table-wrap{margin:0;border:0;border-top:1px solid #e3eaf5;border-radius:0;overflow:visible}
  .workspace .leads-overview .projects-overview-table td{padding:0}
+ .workspace .leads-overview .projects-overview-table{min-width:0}
+ .workspace .leads-overview .projects-overview-table .leads-creator-cell{grid-column:1/-1;background:#f7f9fd;border:1px solid #e8edf6;border-radius:10px;padding:10px 12px}
+ .workspace .leads-overview .projects-overview-table .leads-creator-cell:before{content:attr(data-label);display:block;font-size:10px;font-weight:600;color:#657d9c;margin-bottom:7px}
+ .workspace .leads-overview .lead-creator{max-width:none}
  .workspace .leads-overview .projects-overview-table tbody tr:last-child td{border-bottom:0}
  .workspace .leads-overview .projects-overview-table .projects-date-cell,.workspace .leads-overview .projects-overview-table .projects-actions-cell{grid-column:1/-1}
  .workspace .leads-overview .projects-overview-table .projects-actions-cell{border-top:0!important;padding-top:0!important}
