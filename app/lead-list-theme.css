@@ -6,8 +6,8 @@
 .workspace .leads-overview-eyebrow{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#7084a5;margin-bottom:5px}
 .workspace .leads-overview h1{font-size:28px}
 .workspace .leads-overview .projects-overview-heading p{font-size:14px}
-.workspace .leads-overview .projects-new,.workspace .leads-empty-new{background:#075be5;border:1px solid #0753cc;color:#fff;box-shadow:0 4px 10px #075be515}
-.workspace .leads-overview .projects-new:hover,.workspace .leads-empty-new:hover{background:#0749b5}
+.workspace .leads-overview .projects-new,.workspace .leads-empty-new{background:var(--brand-orange);border:1px solid var(--brand-orange);color:#102b58;box-shadow:0 4px 10px #ff850020}
+.workspace .leads-overview .projects-new:hover,.workspace .leads-empty-new:hover{background:#ed7800;border-color:#ed7800}
 .workspace .leads-overview .projects-export{color:#183d6c;border-color:#d8e2f4}
 .workspace .leads-overview .projects-export svg{color:#075be5}
 .workspace .leads-overview .projects-overview-toolbar{padding:22px 26px}
