@@ -27,7 +27,7 @@ try{
  await admin.waitForSelector(`.completion-card[data-project-id="${projectId}"]`);assert.match(await admin.$eval('.completion-board',el=>el.textContent),new RegExp(name));
  await admin.reload({waitUntil:'networkidle0'});await admin.waitForSelector(`.completion-card[data-project-id="${projectId}"]`);
  await admin.screenshot({path:'outputs/completion/desktop-completion.png',fullPage:true});
- await admin.click(`.completion-card[data-project-id="${projectId}"] .completion-delete`);await admin.waitForSelector('.form-modal');assert.match(await admin.$eval('.form-modal',el=>el.textContent),/Delete project/);await admin.click('.form-modal .modal-close');
+ await admin.click(`.completion-card[data-project-id="${projectId}"] .completion-delete`);await admin.waitForSelector('.action-confirmation');assert.match(await admin.$eval('.action-confirmation',el=>el.textContent),/delete this project/);await admin.click('.action-confirm-no');
  await go(admin,'projects');assert.equal(await admin.$(`button[aria-label="Open ${projectId}"]`),null);
  await go(agent,'completion');await agent.waitForSelector(`.completion-card[data-project-id="${projectId}"]`);assert.equal(await agent.$('.completion-delete'),null);assert.match(await agent.$eval('h1',el=>el.textContent),/पूर्ण हुए प्रोजेक्ट/);assert.equal(await agent.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);await agent.screenshot({path:'outputs/completion/android-hindi-completion.png',fullPage:true});
  // Notifications identify the customer, translate the event, and open that same project.
