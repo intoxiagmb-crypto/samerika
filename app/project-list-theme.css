@@ -41,9 +41,9 @@
 .workspace .project-records-theme .records-table td[data-label]::before{color:#f0f5ff}
 .workspace .project-records-theme .project-row-actions .project-delete{color:#8b1019}
 .workspace .project-records-theme .project-row-actions .project-delete svg{color:inherit}
-.workspace .project-records-theme .project-current-status,
 .workspace .project-records-theme .badge{background:#ffffff12;border-color:#ffffff65;color:#fff}
-.workspace .project-records-theme .project-current-status>span{background:#ffda8f}
+.workspace .project-records-theme .project-current-status{background:#8a6100;border-color:#d2a128;color:#fff}
+.workspace .project-records-theme .project-current-status>span{background:#ffe3a0}
 .workspace .project-records-theme .project-current-status.is-done{background:#0e694633;border-color:#a3dec2;color:#fff}
 .workspace .project-records-theme .project-current-status.is-done>span{background:#a8edc9}
 .workspace .project-records-theme .project-current-status.is-held,
