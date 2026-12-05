@@ -34,6 +34,9 @@
 .workspace .projects-avatar.tone-1{background:#078742}
 .workspace .projects-avatar.tone-2{background:#6435cc}
 .workspace .projects-avatar.tone-3{background:#167b6a}
+.workspace .projects-overview .projects-avatar.requirement-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 58px;width:58px;height:58px;gap:1px;padding:7px;color:#fff;letter-spacing:0;text-align:center}
+.workspace .projects-avatar.requirement-badge strong{display:block;max-width:100%;font-weight:750;line-height:1.1;color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.workspace .projects-avatar.requirement-badge>span{font-size:11px;line-height:1.2;font-weight:650;color:inherit}
 .workspace .projects-customer>div{min-width:0}
 .workspace .projects-customer-name{display:block;text-align:left;border:0;padding:0;background:transparent;color:var(--ui-ink, #14263c);font-size:13px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}
 .workspace .projects-customer-name:hover{color:var(--ui-blue-ink, #0862b5)}
@@ -94,7 +97,7 @@
  .workspace .projects-overview-table .projects-customer-cell,.workspace .projects-overview-table .projects-details-cell,.workspace .projects-overview-table .projects-status-cell{grid-column:1/-1}
  .workspace .projects-customer-name{font-size:14px;line-height:1.5}
  .workspace .projects-customer small{font-size:13px}
- .workspace .projects-details-cell{padding-left:55px!important}
+ .workspace .projects-details-cell{padding-left:70px!important}
  .workspace .projects-details-cell strong{font-size:13px}
  .workspace .projects-status{font-size:12px;max-width:100%;box-sizing:border-box}
  .workspace .projects-date-cell,.workspace .projects-actions-cell{align-self:center;border-top:1px solid var(--ui-edge, #edf1f6)!important;padding-top:10px!important}
