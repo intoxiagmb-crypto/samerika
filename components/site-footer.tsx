@@ -1,8 +1,14 @@
+'use client';
+
 import Link from 'next/link';
+import {usePathname} from 'next/navigation';
 import {ArrowUp, Leaf, MessageCircle} from 'lucide-react';
 import Brand from './brand';
 
 export default function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname === '/portal' || pathname?.startsWith('/portal/')) return null;
+
   return <footer id="site-footer" className="sh-site-footer global-site-footer">
     <div className="sh-site-footer-main">
       <div className="sh-site-footer-brand">
