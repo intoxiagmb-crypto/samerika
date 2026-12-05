@@ -30,9 +30,9 @@
 }
 .workspace .project-records-theme .record-filters select option{background:#fff;color:#244b79}
 .workspace .project-records-theme .records-table th{background:#15345a32;border-color:#ffffff2e;color:#fff}
-.workspace .project-records-theme .records-table tbody tr{background:transparent;border-color:#ffffff35}
+.workspace .project-records-theme .records-table tbody tr{background:transparent;border:2px solid #f4f8ff}
 .workspace .project-records-theme .records-table tbody tr:nth-child(even){background:#ffffff06}
-.workspace .project-records-theme .records-table td{background:transparent;color:#fff;border-color:#ffffff2b}
+.workspace .project-records-theme .records-table td{background:transparent;color:#fff;border-color:#f4f8ff}
 .workspace .project-records-theme .records-table tr:hover td{background:#ffffff0d}
 .workspace .project-records-theme .records-table .table-name,
 .workspace .project-records-theme .records-table .icon-button,
@@ -54,6 +54,6 @@
 .workspace .project-records-theme .empty :is(h3,p,svg){color:#f5f8ff}
 .workspace .project-records-theme :is(button,input,select):focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:900px){
-  .workspace .project-records-theme .records-table tbody tr{background:#ffffff09;border-color:#ffffff3b}
+  .workspace .project-records-theme .records-table tbody tr{background:#ffffff09;border-color:#f4f8ff}
   .workspace .project-records-theme .records-table tbody tr:nth-child(even){background:#ffffff0e}
 }
