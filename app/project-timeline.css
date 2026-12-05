@@ -12,3 +12,17 @@
 .project-row-actions .project-delete{color:#b42318}
 .button.button-danger{background:#b42318;color:#fff;border-color:#b42318}
 .button.button-danger:hover{background:#912018}
+
+/* The dispatch sheet is shared by browser and Android WebView layouts. */
+.project-material-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,auto);grid-auto-flow:column;gap:8px;margin-top:12px}
+.project-material-item{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 11px;border:1px solid #d3deed;border-radius:8px;background:#fff;font-size:12px;overflow-wrap:anywhere}
+.project-timeline .project-material-item input[type=checkbox]{flex:0 0 21px;width:21px;height:21px;min-height:21px;padding:0;margin:0;accent-color:#166534;cursor:pointer}
+.project-material-mark{display:grid;place-items:center;flex:0 0 21px;height:21px;border:1px solid #94a3b8;border-radius:4px;color:#166534}.project-material-mark.is-checked{background:#eaf5ec;border-color:#166534}
+.project-payment-form,.project-payment-summary{margin:14px 0;padding:14px;border:1px solid #d3deed;border-radius:10px;background:#f8fafc}
+.project-payment-grid,.project-payment-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.project-payment-grid label{display:flex;flex-direction:column;min-width:0;font-size:12px;color:#344e76;line-height:1.5}
+.project-payment-grid label:first-child{grid-column:1/-1}.project-payment-grid label span{min-height:36px}
+.project-timeline .project-payment-grid input{box-sizing:border-box;min-width:0;max-width:100%;background:#fff;margin-top:4px}
+.project-payment-balance{display:flex;justify-content:space-between;gap:10px;margin:16px 0;font-size:13px}.project-payment-balance output{font-weight:600}
+.project-timeline .project-payment-summary>div{display:block;padding:0;border:0;min-width:0}.project-payment-summary dt{font-size:11px;color:#64748b}.project-payment-summary dd{font-size:13px;margin:5px 0 0;overflow-wrap:anywhere}
+@media(max-width:540px){.project-material-checklist{grid-template-rows:none;grid-auto-flow:row}.project-material-checklist,.project-payment-grid,.project-payment-summary{grid-template-columns:1fr}.project-payment-grid label span{min-height:0}.project-payment-grid input{font-size:16px}.project-payment-form{padding:12px}.project-payment-form button{width:100%}}

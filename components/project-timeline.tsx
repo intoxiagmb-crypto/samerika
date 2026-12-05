@@ -1,5 +1,7 @@
 'use client';
 
+import ProjectPaymentDetails from './project-payment-details';
+import { MATERIAL_ITEMS, isOffGrid, offGridPhase, applicablePhases, materialSelectionCount } from '@/lib/installation-workflow.mjs';
 import DocumentPreviewLink from './document-preview-link';
 import ProjectHistory from './project-history';
 import { Fragment, useId, useState } from 'react';
@@ -25,6 +27,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const [documentType, setDocumentType] = useState(requiredDocuments[0] || 'Other');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const steps = trackingSteps(project.data.tracking);
+  const offGrid = isOffGrid(project.data);
   const live = !['Completed', 'Cancelled'].includes(project.status);
   const manage = !readOnly && ['ADMIN', 'MANAGER'].includes(role);
   const tracking = !readOnly && ['ADMIN', 'MANAGER', 'SALES'].includes(role);
@@ -52,6 +55,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     </li>;
   }
   function milestone(step: Row, index: number) {
+    if(offGrid&&step.id==='registration')return null;
     const unlocked = steps.slice(0, index).every((item: Row) => item.status === 'Completed');
     return row(step.id, step.label, step.status,
       selector(step.label, step.status, tracking, status => { void onUpdate?.('project.tracking', { ...extra, quick: true, stepId: step.id, status: status === 'Processing' ? 'In Progress' : status, note: draft(step.id, step.note || ''), reference: step.reference || '' }, `${step.label}: ${status}`); }, !unlocked),
@@ -60,40 +64,48 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   }
   const requiredUploads = requiredProjectDocuments(requiredDocuments, projectRecords);
   const documentation = documentationStatus(requiredUploads, project.data.documentation);
-  const documents = row('documentation', 'Documentation', documentation,
+  const documents = offGrid ? null : row('documentation', 'Documentation', documentation,
     selector('Documentation', documentation, reviewer, status => { void onUpdate?.('project.documentation', { ...extra, status, documents: requiredUploads.filter(Boolean).map((document: Row) => ({ id: document.id, version: document.version })) }, `Documentation: ${status}`); }),
     <details className="project-documentation-files"><summary>{readOnly ? 'View documents' : 'Upload / view documents'}</summary>
       {upload && live && <div className="project-documentation-upload"><select aria-label="Documentation document type" value={documentType} disabled={saving} onChange={event => setDocumentType(event.target.value)}>{requiredDocuments.map(name => <option key={name} value={name}>{name}</option>)}</select><label className="project-upload"><Upload size={14}/>Upload document<input aria-label="Upload documentation" type="file" accept="application/pdf,image/jpeg,image/png" disabled={saving} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void onUpload?.(file, documentType); }}/></label></div>}
       {requiredDocuments.map((name, index) => { const document = requiredUploads[index]; return <div className="project-documentation-file" key={name}><strong>{name}</strong>{document ? <>{role !== 'PARTNER' ? <div className="document-file-actions"><a href={`/api/files?id=${encodeURIComponent(document.id)}`}>{document.data.name}</a><DocumentPreviewLink id={document.id} name={document.data.name}/></div> : <span>{document.data.name}</span>}<small>{document.status}</small></> : <small>Not uploaded</small>}</div>; })}
       <small>PDF, JPEG or PNG · up to 2 MB per file</small>
     </details>, `${requiredUploads.filter(Boolean).length} of ${requiredDocuments.length} documents uploaded`);
-  const approvalNames = Array.from(new Set([...(project.data.requiredApprovals || []), ...(project.data.finance === 'Cash' ? ['Bank approval'] : [])]));
+  const approvalNames = Array.from(new Set([...(project.data.requiredApprovals || []), 'Bank approval']));
   const approvals = approvalNames.map((name: string) => {
     const approval = projectRecords.find(record => record.kind === 'approval' && record.data.name === name);
     const cash = name === 'Bank approval' && project.data.finance === 'Cash';
     const status = cash ? 'Cash' : !approval || approval.status === 'Submitted' ? 'Pending' : approval.status === 'Approved' ? 'Completed' : approval.status;
     return row(`approval-${name}`, name, status,
       selector(name, status, manage, value => { void onUpdate?.('project.approval', { ...extra, name, status: value === 'Completed' ? 'Approved' : value === 'Pending' ? 'Submitted' : value === 'Cash' ? 'Cash' : 'Processing', reference: draft(`approval-${name}`, approval?.data.reference || '') }, `${name}: ${value}`); }, false, name === 'Bank approval' ? [...statuses, 'Cash'] : statuses),
-      cash ? <small>Cash payment · bank approval is not required.</small> : manage && live ? input(`approval-${name}`, `${name} reference (required to complete)`, approval?.data.reference || '') : approval?.data.reference && <small>{approval.data.reference}</small>);
+      <>{cash ? <small>Cash payment · bank approval is not required.</small> : manage && live ? input(`approval-${name}`, `${name} reference (required to complete)`, approval?.data.reference || '') : approval?.data.reference && <small>{approval.data.reference}</small>}{name==='Bank approval'&&<ProjectPaymentDetails key={`${project.id}-${project.data.paymentSchedule?.changeId||'initial'}`} project={project} editable={!readOnly&&project.status!=='Cancelled'&&['ADMIN','MANAGER','FINANCE'].includes(role)} saving={saving} onUpdate={onUpdate}/>}</>);
   });
   const subsidy = project.data.subsidy || { status: 'Pending' };
   const handoverIndex = project.data.phases.findIndex((phase: Row) => phase.name === 'Customer handover');
-  const subsidyUnlocked = handoverIndex >= 0 && project.data.phases.slice(0, handoverIndex).filter((phase: Row) => phase.name !== 'Quality inspection').every((phase: Row) => phase.status === 'Completed');
-  const subsidyRow = row('subsidy', 'Subsidy', subsidy.status,
+  const subsidyUnlocked = handoverIndex >= 0 && applicablePhases({...project.data,phases:project.data.phases.slice(0,handoverIndex)}).every((phase: Row) => phase.status === 'Completed');
+  const subsidyRow = offGrid ? null : row('subsidy', 'Subsidy', subsidy.status,
     selector('Subsidy', subsidy.status, technical, status => { void onUpdate?.('project.update', { ...extra, subsidyStatus: status, subsidyNote: draft('subsidy', subsidy.note || '') }, `Subsidy: ${status}`); }, !subsidyUnlocked),
     technical && live && <details className="project-step-notes"><summary>Notes / reference (optional)</summary>{input('subsidy', 'Subsidy note / reference', subsidy.note || '')}</details>,
     !subsidyUnlocked && technical && live ? 'Complete the previous installation phases first.' : subsidy.updatedBy ? `Updated by ${subsidy.updatedBy}` : undefined);
+  const dispatch = project.data.materialDispatch || {status:'Pending',items:{}};
+  const dispatchRow = row('material-dispatch','Material Dispatch',dispatch.status,
+    selector('Material Dispatch',dispatch.status,technical,status=>{void onUpdate?.('project.materials',{...extra,status},`Material Dispatch: ${status}`);}),
+    <div className="project-material-checklist">{MATERIAL_ITEMS.map((item:{id:string;label:string})=>{
+      const checked=dispatch.items?.[item.id]===true;
+      return technical&&live?<label className="project-material-item" key={item.id}><input type="checkbox" aria-label={item.label} checked={checked} disabled={saving} onChange={event=>{void onUpdate?.('project.materials',{...extra,itemId:item.id,checked:event.target.checked},`${item.label}: ${event.target.checked?'selected':'unselected'}`);}}/><span>{item.label}</span></label>:<div className="project-material-item" key={item.id}><span className={`project-material-mark ${checked?'is-checked':''}`} aria-label={`${item.label}: ${checked?'selected':'unselected'}`}>{checked&&<Check size={16}/>}</span><span>{item.label}</span></div>;
+    })}</div>,`${materialSelectionCount(dispatch)} of ${MATERIAL_ITEMS.length} items selected. Tick the materials included in this dispatch.`);
   const phases = project.data.phases.map((phase: Row, index: number) => {
     if (phase.name === 'Quality inspection') return null;
     const handover = phase.name === 'Customer handover';
     const name = installationPhaseLabel(phase.name);
-    const unlocked = project.data.phases.slice(0, index).filter((item: Row) => item.name !== 'Quality inspection').every((item: Row) => item.status === 'Completed');
+    if(offGrid&&offGridPhase(phase.name))return null;
+    const unlocked = applicablePhases({...project.data,phases:project.data.phases.slice(0,index)}).every((item: Row) => item.status === 'Completed');
     const editable = handover ? manage : technical;
     const phaseRow = row(`phase-${index}`, name, phase.status,
       selector(name, phase.status, editable, status => { void onUpdate?.('project.update', { ...extra, phase: index, phaseStatus: status, evidence: draft(`phase-${index}`, phase.evidence || '') }, `${name}: ${status}`); }, !unlocked),
       editable && live && (handover ? input(`phase-${index}`, 'Customer acknowledgement (required to complete)', phase.evidence || '') : <details className="project-step-notes"><summary>Notes / evidence (optional)</summary>{input(`phase-${index}`, `${name} evidence`, phase.evidence || '')}</details>),
       !unlocked && editable && live ? 'Complete the previous installation phase first.' : phase.updatedBy ? `Updated by ${phase.updatedBy}` : undefined);
-    return handover ? <Fragment key={`phase-${index}`}>{subsidyRow}{phaseRow}</Fragment> : phaseRow;
+    return <Fragment key={`phase-${index}`}>{handover&&subsidyRow}{phaseRow}{phase.name==='Site preparation'&&dispatchRow}</Fragment>;
   });
   return <section className="project-timeline" aria-labelledby={titleId} aria-busy={saving}>
     <h3 id={titleId}>Installation timeline</h3><p>{readOnly ? 'Project में किए गए बदलाव यहाँ दिखाई देते हैं।' : 'हर लाइन पर status बदलें — बदलाव अपने आप save होगा।'}</p>

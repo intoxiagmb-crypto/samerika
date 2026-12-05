@@ -18,4 +18,10 @@ test('shared history retains notes and references from both current and retired 
  assert.equal(groups.find(group=>group.id==='A1').entries[0].reference,'BANK-1');
  assert.equal(groups.find(group=>group.id==='subsidy').entries[0].note,'Subsidy submitted');
  assert.equal(groups.some(group=>group.id==='OTHER'),false);assert.deepEqual(project,original);
+ const offGrid={...project,data:{...project.data,system:'Off-grid'}};
+ const visible=projectTimelineHistory(offGrid,records);
+ for(const id of ['tracking-dcr_registration','phase-0','documentation','subsidy'])assert.ok(!visible.some(group=>group.id===id));
+ assert.ok(visible.some(group=>group.id==='A1'));
+ for(const system of ['On-grid','Hybrid'])assert.deepEqual(projectTimelineHistory({...offGrid,data:{...offGrid.data,system}},records),groups);
+ assert.deepEqual(project,original);
 });

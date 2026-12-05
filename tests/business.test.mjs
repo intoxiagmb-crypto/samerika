@@ -577,6 +577,8 @@ test('project home status follows timeline saves, document reviews and approval 
  p=await get();await s.act(u.MANAGER,'project.approval',{id:projectId,version:p.version,name:'Bank approval',status:'Cash'});
  assert.equal((await progress()).text,'Site preparation · Pending');
  for(let phase=0;phase<6;phase++){p=await get();await s.act(u.MANAGER,'project.update',{id:projectId,version:p.version,phase,phaseStatus:'Completed'});}
+ assert.equal((await progress()).text,'Material Dispatch · Pending');
+ p=await get();await s.act(u.MANAGER,'project.materials',{id:projectId,version:p.version,itemId:'solar_panel',checked:true,status:'Completed'});
  assert.equal((await progress()).text,'Subsidy · Pending');
  p=await get();await s.act(u.MANAGER,'project.update',{id:projectId,version:p.version,subsidyStatus:'Processing'});
  assert.equal((await progress()).text,'Subsidy · Processing');
@@ -1320,4 +1322,238 @@ test('document deletion racing with a paid payout rolls back the payout and paym
  assert.ok(raced);assert.equal((await s.one('SELECT * FROM records WHERE id=?',payout)).status,'Pending');
  assert.equal((await s.all("SELECT * FROM payment_references WHERE reference='PAYOUT-RACE'")).length,0);
  assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='payout.updated'",payout)).length,0);
+});
+
+
+test('customer payment mode is editable after conversion and completion, retaining payments and history',async()=>{
+ const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ await s.act(u.MANAGER,'project.update',{id:projectId,requiredApprovals:['DISCOM approval','Bank approval']});
+ const approvalId=await s.createRecord(u.MANAGER,'approval',projectId,'Approved',{name:'Bank approval',reference:'BANK-EXISTING',history:[{status:'Approved'}]});
+ const evidenceId=await s.upload(u.FINANCE,{projectId,documentType:'Payment evidence',name:'receipt.pdf',mime:'application/pdf',size:100,key:'payment-mode-test'});
+ const paymentId=await s.act(u.FINANCE,'payment.create',{projectId,amount:1000,reference:'MODE-PAYMENT',method:'Bank transfer',evidenceId});
+ const payment=await s.one('SELECT * FROM records WHERE id=?',paymentId);
+ const approval=await s.one('SELECT * FROM records WHERE id=?',approvalId);
+ for(const status of ['Survey','Completed','Cancelled']){
+  await s.run('UPDATE projects SET status=? WHERE id=?',status,projectId);
+  for(const [index,finance] of ['Cash','Finance'].entries()){
+   const before=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+   const projectBefore=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+   await s.act(index?u.MANAGER:u.SALES,'lead.profile',{id:leadId,version:before.version,finance});
+   const saved=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+   const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+   assert.equal(saved.data.finance,finance);assert.equal(project.data.finance,finance);
+   assert.equal(project.status,status);assert.deepEqual(project.data.phases,projectBefore.data.phases);
+   assert.deepEqual(project.data.requiredApprovals,finance==='Cash'?['DISCOM approval']:['DISCOM approval','Bank approval']);
+   assert.equal(saved.status,'Converted');assert.equal(saved.assigned_to,before.assigned_to);
+   assert.equal(saved.version,before.version+1);assert.equal(project.version,projectBefore.version+1);
+   assert.match(saved.data.activities.at(-1).note,new RegExp(`→ ${finance}`));
+   assert.deepEqual(await s.one('SELECT * FROM records WHERE id=?',paymentId),payment);
+   assert.deepEqual(await s.one('SELECT * FROM records WHERE id=?',approvalId),approval);
+   const audit=await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.profile'",leadId);
+   assert.ok(audit.some(row=>JSON.parse(row.detail).paymentMode.to===finance));
+   const timeline=(await s.snapshot(u.ADMIN)).projects.find(row=>row.id===projectId);
+   assert.equal(timeline.data.finance,finance);
+  }
+ }
+});
+
+test('switching a legacy Cash waiver to Finance resumes pending bank review with its history',async()=>{
+ const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ let project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const approvalId=await s.act(u.MANAGER,'project.approval',{id:projectId,version:project.version,name:'Bank approval',status:'Cash'});
+ const before=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ const approval=await s.one('SELECT * FROM records WHERE id=?',approvalId);
+ await s.act(u.ADMIN,'lead.profile',{id:leadId,version:before.version,finance:'Finance'});
+ project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const updated=await s.one('SELECT * FROM records WHERE id=?',approvalId);
+ assert.equal(project.data.finance,'Finance');assert.deepEqual(project.data.requiredApprovals,['Bank approval']);
+ assert.equal(updated.status,'Submitted');assert.equal(updated.data.reference,approval.data.reference);
+ assert.deepEqual(updated.data.history.slice(0,-1),approval.data.history);
+ assert.equal(updated.data.history.at(-1).status,'Submitted');assert.equal(updated.version,approval.version+1);
+ const {projectTimelineSteps}=await import('../lib/project-progress.mjs');
+ assert.equal(projectTimelineSteps(project,[updated]).find(step=>step.id==='approval-Bank approval').status,'Pending');
+});
+
+test('payment mode edits validate values, enforce access and leave all records unchanged on stale saves',async()=>{
+ const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ const before=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ for(const finance of ['', 'Other', null, 1])await assert.rejects(s.act(u.ADMIN,'lead.profile',{id:leadId,version:before.version,finance}));
+ for(const role of ['CUSTOMER','PARTNER','TECHNICAL','VERIFIER','FINANCE'])await assert.rejects(s.act(u[role],'lead.profile',{id:leadId,version:before.version,finance:'Cash'}),error=>error.status===403);
+ await assert.rejects(s.act({...u.SALES,id:'unassigned'},'lead.profile',{id:leadId,version:before.version,finance:'Cash'}),error=>error.status===403);
+ await s.act(u.ADMIN,'lead.profile',{id:leadId,version:before.version,finance:'Cash'});
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ await assert.rejects(s.act(u.ADMIN,'lead.profile',{id:leadId,version:before.version,finance:'Finance'}),error=>error.status===409);
+ assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),project);
+ const saved=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ await s.act(u.ADMIN,'lead.profile',{id:leadId,version:saved.version,finance:'Cash'});
+ assert.deepEqual(await s.one('SELECT * FROM leads WHERE id=?',leadId),saved);
+});
+
+test('a concurrent profile save cannot partially change payment mode, approvals or audit',async()=>{
+ const {db,s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ const project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const approvalId=await s.act(u.MANAGER,'project.approval',{id:projectId,version:project.version,name:'Bank approval',status:'Cash'});
+ const before=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ const savedProject=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const approval=await s.one('SELECT * FROM records WHERE id=?',approvalId);
+ const batch=db.batch.bind(db);let raced=false;
+ db.batch=async statements=>{
+  if(!raced&&statements[0].sql.startsWith('UPDATE leads SET name=')){
+   raced=true;await s.run('UPDATE leads SET version=version+1 WHERE id=?',leadId);
+  }
+  return batch(statements);
+ };
+ await assert.rejects(s.act(u.ADMIN,'lead.profile',{id:leadId,version:before.version,finance:'Finance'}),error=>error.status===409);
+ assert.ok(raced);assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),savedProject);
+ assert.deepEqual(await s.one('SELECT * FROM records WHERE id=?',approvalId),approval);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.profile'",leadId)).length,0);
+});
+
+test('payment mode corrections leave archived projects intact and reconcile older project mismatches',async()=>{
+ const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ let project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ await s.act(u.ADMIN,'project.delete',{id:projectId,version:project.version});
+ project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ let customer=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ await s.act(u.ADMIN,'lead.edit',{id:leadId,version:customer.version,finance:'Cash'});
+ assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),project);
+ const activeId=await s.act(u.ADMIN,'project.create',{leadId});
+ await s.run("UPDATE projects SET data=json_set(data,'$.finance','Finance','$.requiredApprovals',json('[\"Bank approval\"]')) WHERE id=?",activeId);
+ customer=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ await s.act(u.ADMIN,'lead.profile',{id:leadId,version:customer.version,finance:'Cash'});
+ const active=await s.one('SELECT * FROM projects WHERE id=?',activeId);
+ assert.equal(active.data.finance,'Cash');assert.deepEqual(active.data.requiredApprovals,[]);
+ assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),project);
+});
+
+
+test('material dispatch saves individual ticks, unchecks, explicit completion and history',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const get=()=>s.one('SELECT * FROM projects WHERE id=?',projectId);
+ let p=await get();assert.equal(p.data.materialDispatch,undefined);
+ await assert.rejects(s.act(u.TECHNICAL,'project.materials',{id:projectId,version:p.version,status:'Completed'}),/Select the materials/);
+ await s.act(u.TECHNICAL,'project.materials',{id:projectId,version:p.version,itemId:'solar_panel',checked:true});
+ p=await get();assert.deepEqual(p.data.materialDispatch.items,{solar_panel:true});assert.equal(p.data.materialDispatch.status,'Processing');
+ await s.act(u.MANAGER,'project.materials',{id:projectId,version:p.version,itemId:'earthing',checked:true});
+ p=await get();await s.act(u.MANAGER,'project.materials',{id:projectId,version:p.version,status:'Completed'});
+ p=await get();assert.equal(p.data.materialDispatch.status,'Completed');assert.equal(p.data.materialDispatch.items.battery,undefined);
+ await s.act(u.TECHNICAL,'project.materials',{id:projectId,version:p.version,itemId:'solar_panel',checked:false});
+ p=await get();assert.deepEqual(p.data.materialDispatch.items,{solar_panel:false,earthing:true});assert.equal(p.data.materialDispatch.status,'Processing');
+ await s.act(u.TECHNICAL,'project.materials',{id:projectId,version:p.version,itemId:'earthing',checked:false});
+ p=await get();assert.equal(p.data.materialDispatch.status,'Pending');assert.equal(p.data.materialDispatch.history.length,5);
+ assert.equal(p.data.materialDispatch.history.at(-1).updatedBy,'TECHNICAL');
+ const {projectTimelineHistory}=await import('../lib/project-history.mjs');assert.equal(projectTimelineHistory(p).find(group=>group.id==='material-dispatch').entries.length,5);
+ for(const role of ['SALES','CUSTOMER','PARTNER','FINANCE','VERIFIER'])await assert.rejects(s.act(u[role],'project.materials',{id:projectId,version:p.version,itemId:'battery',checked:true}),error=>error.status===403);
+ for(const values of [{itemId:'unknown',checked:true},{itemId:'pipe',checked:'true'},{itemId:'pipe'},{checked:true},{}])await assert.rejects(s.act(u.ADMIN,'project.materials',{id:projectId,version:p.version,...values}));
+ await assert.rejects(s.act(u.ADMIN,'project.materials',{id:projectId,version:p.version-1,itemId:'pipe',checked:true}),error=>error.status===409);
+ assert.deepEqual(await get(),p);
+});
+
+test('payment schedule records receipt amounts and dates in paise with a calculated balance and no ledger changes',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const p=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const records=await s.all('SELECT * FROM records WHERE project_id=?',projectId);
+ const input={financeAmount:'100000.50',firstAmount:'10000.25',firstDate:'2026-01-01',secondAmount:'20000.10',secondDate:'2026-01-02'};
+ await s.act(u.FINANCE,'project.finance',{id:projectId,version:p.version,...input,balance:0,history:[],updatedBy:'Forged'});
+ const saved=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ assert.equal(saved.data.paymentSchedule.financeAmount,10000050);assert.equal(saved.data.paymentSchedule.firstAmount,1000025);assert.equal(saved.data.paymentSchedule.secondAmount,2000010);assert.equal(saved.data.paymentSchedule.balance,7000015);
+ assert.equal(saved.data.paymentSchedule.updatedBy,'FINANCE');assert.equal(saved.data.paymentSchedule.history.length,1);
+ assert.deepEqual(await s.all('SELECT * FROM records WHERE project_id=?',projectId),records);
+ assert.equal(saved.data.finance,p.data.finance);assert.deepEqual(saved.data.phases,p.data.phases);
+ await assert.rejects(s.act(u.FINANCE,'project.finance',{id:projectId,version:p.version,...input}),error=>error.status===409);
+ await s.run("UPDATE projects SET status='Completed' WHERE id=?",projectId);
+ await s.act(u.MANAGER,'project.finance',{id:projectId,version:saved.version,...input,secondAmount:'90000.25'});
+ const completed=await s.one('SELECT * FROM projects WHERE id=?',projectId);assert.equal(completed.status,'Completed');assert.equal(completed.data.paymentSchedule.balance,0);assert.equal(completed.data.paymentSchedule.history.length,2);
+});
+
+test('payment schedule rejects invalid amounts, incomplete dates, overpayments and unauthorized writes',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const p=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const base={id:projectId,version:p.version,financeAmount:100,firstAmount:20,firstDate:'2026-01-01',secondAmount:30,secondDate:'2026-01-02'};
+ for(const patch of [{financeAmount:-1},{financeAmount:'bad'},{firstAmount:0.001},{firstDate:''},{firstDate:'2026-02-30'},{secondDate:'2025-01-01'},{secondDate:'2999-01-01'},{firstAmount:90},{firstAmount:0,firstDate:''},{firstAmount:0}])await assert.rejects(s.act(u.FINANCE,'project.finance',{...base,...patch}));
+ for(const role of ['SALES','TECHNICAL','VERIFIER','PARTNER','CUSTOMER'])await assert.rejects(s.act(u[role],'project.finance',base),error=>error.status===403);
+ await assert.rejects(s.act({...u.MANAGER,id:'unassigned'},'project.finance',base),error=>error.status===403);
+ assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),p);
+ await s.run("UPDATE projects SET status='Cancelled' WHERE id=?",projectId);
+ await assert.rejects(s.act(u.FINANCE,'project.finance',base),/read-only/);
+});
+
+test('off-grid skips the sheet exemptions in server gates and preserves their historical data',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const before=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ await s.run("UPDATE projects SET data=json_set(data,'$.system','Off-grid') WHERE id=?",projectId);
+ const get=()=>s.one('SELECT * FROM projects WHERE id=?',projectId);
+ let p=await get();
+ await assert.rejects(s.act(u.ADMIN,'project.documentation',{id:projectId,version:p.version,status:'Processing',documents:[]}),/not applicable/);
+ await assert.rejects(s.act(u.ADMIN,'project.tracking',{id:projectId,version:p.version,stepId:'registration',status:'Completed',quick:true}),/not applicable/);
+ await assert.rejects(s.act(u.ADMIN,'project.update',{id:projectId,version:p.version,subsidyStatus:'Completed'}),/not applicable/);
+ for(const phase of [4,5])await assert.rejects(s.act(u.ADMIN,'project.update',{id:projectId,version:p.version,phase,phaseStatus:'Completed'}),/not applicable/);
+ for(const phase of [0,1,2,3,6]){p=await get();await s.act(u.MANAGER,'project.update',{id:projectId,version:p.version,phase,phaseStatus:'Completed',evidence:phase===6?'Customer signature':''});}
+ p=await get();assert.equal(p.data.handover,true);assert.deepEqual(p.data.phases[4],before.data.phases[4]);assert.deepEqual(p.data.phases[5],before.data.phases[5]);
+ const {assertCompletion}=await import('../lib/policy.mjs');
+ const records=[{kind:'survey',status:'Approved'},{kind:'quote',status:'Accepted'},{kind:'approval',status:'Approved',data:{name:'Bank approval'}}];
+ assert.doesNotThrow(()=>assertCompletion(p,records,DEFAULT_SETTINGS));
+ for(const system of ['On-grid','Hybrid'])assert.throws(()=>assertCompletion({...p,data:{...p.data,system}},records,DEFAULT_SETTINGS),/Verify the required document/);
+ const snapshot=await s.snapshot(u.ADMIN);const saved=snapshot.projects.find(project=>project.id===projectId);assert.equal(saved.data.system,'Off-grid');
+});
+
+test('concurrent timeline edits cannot save partial financial details, dispatch ticks or audit entries',async()=>{
+ for(const [action,values] of [['project.finance',{financeAmount:100,firstAmount:0,firstDate:'',secondAmount:0,secondDate:''}],['project.materials',{itemId:'pipe',checked:true}]]){
+  const {db,s,u}=await setup();const {projectId}=await createProject(s,u);const p=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+  const batch=db.batch.bind(db);let raced=false;db.batch=async statements=>{if(!raced&&statements[0].sql.startsWith('UPDATE projects SET data=')){raced=true;await s.run('UPDATE projects SET version=version+1 WHERE id=?',projectId);}return batch(statements);};
+  await assert.rejects(s.act(u.ADMIN,action,{id:projectId,version:p.version,...values}),error=>error.status===409);
+  assert.ok(raced);assert.deepEqual((await s.one('SELECT * FROM projects WHERE id=?',projectId)).data,p.data);
+  assert.equal((await s.all('SELECT * FROM audit WHERE entity_id=? AND action=?',projectId,action)).length,0);
+ }
+});
+
+
+test('Cash bank approval without a reference works for multiple customers',async()=>{
+ const {s,u}=await setup();
+ for(const [index,status] of ['Cash','Cash','Processing'].entries()){
+  const leadId=await s.act(u.ADMIN,'lead.create',{...lead,mobile:`987654321${index}`,email:`bank-${index}@example.test`});
+  const projectId=await s.act(u.ADMIN,'project.create',{leadId});const p=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+  const id=await s.act(u.ADMIN,'project.approval',{id:projectId,version:p.version,name:'Bank approval',status});
+  const record=await s.one('SELECT * FROM records WHERE id=?',id);assert.equal(record.reference,null);assert.equal(record.data.reference,'');assert.equal(record.status,status);
+ }
+});
+
+
+test('converted customer profile switches system type and restores hidden workflow data unchanged',async()=>{
+ const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ await s.run("UPDATE projects SET data=json_set(data,'$.tracking',json(?),'$.documentation',json(?),'$.subsidy',json(?)) WHERE id=?",JSON.stringify({workflowVersion:2,steps:{registration:{status:'Completed',reference:'REG-KEPT'}}}),JSON.stringify({status:'Processing',history:[{status:'Processing'}]}),JSON.stringify({status:'Completed',note:'SUB-KEPT'}),projectId);
+ const before=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const docId=await s.upload(u.ADMIN,{projectId,documentType:'Electricity bill',name:'bill.pdf',mime:'application/pdf',size:100,key:'system-type-keep'});
+ const document=await s.one('SELECT * FROM records WHERE id=?',docId);
+ for(const [index,system] of ['Off-grid','Hybrid','On-grid'].entries()){
+  const leadBefore=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+  await s.act(index===0?u.SALES:u.MANAGER,'lead.profile',{id:leadId,version:leadBefore.version,system});
+  const customer=await s.one('SELECT * FROM leads WHERE id=?',leadId),project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+  assert.equal(customer.data.system,system);assert.equal(project.data.system,system);assert.equal(customer.status,'Converted');
+  for(const key of ['tracking','documentation','subsidy','phases','finance','requiredApprovals'])assert.deepEqual(project.data[key],before.data[key]);
+  assert.deepEqual(await s.one('SELECT * FROM records WHERE id=?',docId),document);
+  const {projectTimelineSteps}=await import('../lib/project-progress.mjs');
+  const steps=projectTimelineSteps(project,[document],DEFAULT_SETTINGS.requiredDocuments);
+  for(const label of ['Documentation','Customer Registration','Net Metering','DCR Registration','Subsidy'])assert.equal(steps.some(step=>step.label===label),system!=='Off-grid');
+  assert.ok(steps.some(step=>step.label==='Bank approval'));
+  assert.match(customer.data.activities.at(-1).note,new RegExp(`System type: .* → ${system}`));
+ }
+ const logs=await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.profile'",leadId);assert.equal(logs.length,3);assert.ok(logs.some(log=>JSON.parse(log.detail).systemType.to==='Off-grid'));
+ const saved=await s.one('SELECT * FROM leads WHERE id=?',leadId);
+ for(const system of ['',null,'Other'])await assert.rejects(s.act(u.ADMIN,'lead.profile',{id:leadId,version:saved.version,system}));
+ await assert.rejects(s.act(u.PARTNER,'lead.profile',{id:leadId,version:saved.version,system:'Off-grid'}),error=>error.status===403);
+ await assert.rejects(s.act(u.ADMIN,'lead.profile',{id:leadId,version:saved.version-1,system:'Off-grid'}),error=>error.status===409);
+ await s.run("UPDATE projects SET status='Completed' WHERE id=?",projectId);
+ await s.act(u.ADMIN,'lead.profile',{id:leadId,version:saved.version,system:'Off-grid'});
+ assert.equal((await s.one('SELECT * FROM projects WHERE id=?',projectId)).status,'Completed');
+});
+
+test('system type profile changes are atomic during a concurrent customer edit',async()=>{
+ const {db,s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ const customer=await s.one('SELECT * FROM leads WHERE id=?',leadId),project=await s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const batch=db.batch.bind(db);let raced=false;
+ db.batch=async statements=>{if(!raced&&statements[0].sql.startsWith('UPDATE leads SET name=')){raced=true;await s.run('UPDATE leads SET version=version+1 WHERE id=?',leadId);}return batch(statements);};
+ await assert.rejects(s.act(u.ADMIN,'lead.profile',{id:leadId,version:customer.version,system:'Off-grid'}),error=>error.status===409);
+ assert.ok(raced);assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),project);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.profile'",leadId)).length,0);
 });

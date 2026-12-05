@@ -23,9 +23,10 @@ test('project summary uses exactly the visible phases and treats Cash as satisfi
  p.data.phases[4].name='Meter & grid connection';p.data.phases[5].name='DCR';
  p.data.phases.splice(6,0,{name:'Quality inspection',status:'Pending'});
  const steps=projectTimelineSteps(p,docs,['Bill']);
- assert.deepEqual(steps.map(step=>step.label),['Site Survey','Quotation','Order Confirmation','Documentation','Customer Registration','Bank approval','Site preparation','Mounting structure','Panel installation','Electrical work','Net Metering','DCR Registration','Subsidy','Customer handover']);
+ assert.deepEqual(steps.map(step=>step.label),['Site Survey','Quotation','Order Confirmation','Documentation','Customer Registration','Bank approval','Site preparation','Material Dispatch','Mounting structure','Panel installation','Electrical work','Net Metering','DCR Registration','Subsidy','Customer handover']);
  assert.equal(projectProgress(p,docs,['Bill']).text,'Site preparation · Pending');
  p.data.phases.forEach(phase=>phase.status='Completed');
+ p.data.materialDispatch={status:'Completed',items:{solar_panel:true}};
  p.data.subsidy={status:'Processing'};
  assert.equal(projectProgress(p,docs,['Bill']).text,'Subsidy · Processing');
  p.data.subsidy.status='Completed';
@@ -39,4 +40,16 @@ test('explicit lifecycle decisions remain visible and unrelated projects cannot 
  assert.equal(projectProgress(p,otherDocs,['Bill']).text,'Documentation · Pending');
  const replacement={...docs[0],id:'D2',status:'Submitted',created_at:'2026-02-01'};
  assert.equal(projectProgress(p,[...docs,replacement],['Bill']).label,'Documentation');
+});
+
+
+test('off-grid skips only the five named steps without inventing completion or checked materials',()=>{
+ const p=ready();p.data.system='Off-grid';p.data.finance='Cash';p.data.requiredApprovals=[];
+ const steps=projectTimelineSteps(p,[],['Bill']);
+ for(const label of ['Documentation','Customer Registration','Net Metering','DCR Registration','Subsidy'])assert.ok(!steps.some(step=>step.label===label));
+ assert.equal(steps.find(step=>step.id==='material-dispatch').status,'Pending');
+ assert.equal(projectProgress(p,[],['Bill']).total,steps.length);
+ assert.equal(projectProgress(p,[],['Bill']).text,'Site preparation · Pending');
+ assert.equal(p.data.phases[4].status,'Pending');
+ for(const system of ['On-grid','Hybrid']){p.data.system=system;assert.equal(projectTimelineSteps(p,[],['Bill']).length,steps.length+5);assert.equal(projectProgress(p,[],['Bill']).text,'Documentation · Pending');}
 });

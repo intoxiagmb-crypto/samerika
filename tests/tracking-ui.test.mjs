@@ -122,3 +122,42 @@ test('homepage consultation uses the same enquiry form with bill dropdown and op
  assert.match(html,/PIN Code \(optional\)/);assert.match(html,/value="302001"/);
  assert.match(html,/Village \/ City Name/);assert.match(html,/name="contactConsent"/);
 });
+
+
+test('installation sheet renders dispatch ticks and receipt fields in the requested order',()=>{
+ const html=renderToStaticMarkup(React.createElement(Timeline,{...shared,project,role:'ADMIN',saving:false,onUpdate:async()=>{}}));
+ const labels=['Site Survey','Quotation','Order Confirmation','Documentation','Customer Registration','Bank approval','Site preparation','Material Dispatch','Mounting structure','Panel installation','Electrical work','Net Metering','DCR Registration','Subsidy','Customer handover'];
+ const positions=labels.map(label=>html.indexOf(`<strong>${label}</strong>`));
+ assert.ok(positions.every((position,index)=>position>=0&&(!index||position>positions[index-1])));
+ assert.equal((html.match(/type="checkbox"/g)||[]).length,16);assert.doesNotMatch(html,/checked=""/);
+ for(const label of ['Solar Panel','Inverter','Battery','Purlin','Rafter','Nut and Bolt','Base Plate','Anchor Fastener','LA (Lightning Arrester)','Earthing','AC Wire','DC Wire','ACDB','DCDB','Cable Tie','Pipe'])assert.ok(html.includes(`aria-label="${label}"`));
+ for(const name of ['financeAmount','firstAmount','firstDate','secondAmount','secondDate'])assert.ok(html.includes(`name="${name}"`));
+ assert.match(html,/Save payment details/);assert.match(html,/Payment balance/);
+ const saved={...project,data:{...project.data,materialDispatch:{status:'Processing',items:{solar_panel:true,pipe:false}}}};
+ const savedHtml=renderToStaticMarkup(React.createElement(Timeline,{...shared,project:saved,role:'ADMIN',onUpdate:async()=>{}}));
+ assert.equal((savedHtml.match(/checked=""/g)||[]).length,1);
+});
+
+test('only Off-grid hides the five sections and does not block handover behind skipped phases',()=>{
+ for(const system of ['Off-grid','On-grid','Hybrid']){
+  const phases=PHASES.map(name=>({name,status:['Net Metering','DCR Registration','Customer handover'].includes(name)?'Pending':'Completed'}));
+  const value={...project,data:{...project.data,system,phases}};
+  const html=renderToStaticMarkup(React.createElement(Timeline,{...shared,project:value,role:'ADMIN',onUpdate:async()=>{}}));
+  assert.doesNotMatch(html,/Off-grid — लागू नहीं/);
+  for(const label of ['Documentation','Customer Registration','Net Metering','DCR Registration','Subsidy'])assert.equal(html.includes(`<strong>${label}</strong>`),system!=='Off-grid');
+  if(system==='Off-grid'){
+   for(const label of ['Documentation','Customer Registration','Net Metering','DCR Registration','Subsidy'])assert.ok(!html.includes(`aria-label="${label} status"`));
+   assert.doesNotMatch(html,/<select aria-label="Customer handover status" disabled/);
+   assert.doesNotMatch(html,/Upload documentation/);
+   assert.match(html,/Finance amount/);assert.match(html,/Material Dispatch/);
+  }
+ }
+});
+
+test('read-only application tracking shows saved checklist and receipts without editing controls',()=>{
+ const value={...project,data:{...project.data,system:'Off-grid',materialDispatch:{status:'Completed',items:{solar_panel:true}},paymentSchedule:{financeAmount:10000000,firstAmount:2500000,firstDate:'2026-01-01',secondAmount:0,secondDate:'',balance:7500000}}};
+ const html=renderToStaticMarkup(React.createElement(Timeline,{...shared,project:value,role:'ADMIN',readOnly:true}));
+ assert.doesNotMatch(html,/<input|<select|Save payment details/);
+ assert.match(html,/Solar Panel: selected/);assert.match(html,/Battery: unselected/);
+ assert.match(html,/75,000.00/);assert.match(html,/2026-01-01/);
+});
