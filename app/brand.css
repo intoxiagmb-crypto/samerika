@@ -4,8 +4,8 @@ a.brand.brand-link{display:inline-flex;align-items:center;padding:0;line-height:
 .site-header .brand.brand-link{width:226px}.light-footer .brand.brand-link{width:204px}
 .enquiry-nav .brand.brand-link{width:226px}
 .portal-choice>.brand.brand-link{width:245px}
-.login-story .brand.brand-link{width:235px;background:#fff;border-radius:12px;padding:12px 15px;box-shadow:0 4px 20px #182d4c0a}
-.sidebar .brand.brand-link{width:156px;max-width:calc(100% - 62px);margin:0 8px 12px 54px;padding:10px 8px;background:#fff;border-radius:9px}
+.login-story .brand.brand-link{width:235px;background:var(--ui-paper, #fff);border-radius:12px;padding:12px 15px;box-shadow:0 4px 20px #182d4c0a}
+.sidebar .brand.brand-link{width:156px;max-width:calc(100% - 62px);margin:0 8px 12px 54px;padding:10px 8px;background:var(--ui-paper, #fff);border-radius:9px}
 .workspace-switch>div{overflow-wrap:anywhere;line-height:1.4}
 .workspace-footer>span{flex-wrap:wrap;line-height:1.5}.login-bottom{gap:12px;flex-wrap:wrap;line-height:1.5}
 .quotation-letterhead>.quotation-company-logo{width:105px;height:auto;max-height:100px;object-fit:contain;flex-shrink:0;align-self:flex-start}

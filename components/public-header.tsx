@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {Bell, Download, Menu, X} from 'lucide-react';
 import Brand from './brand';
+import {AppearanceSwitch} from './appearance';
 import './public-header-menu.css';
 
 export default function PublicHeader({about = false, projects = false, programs = false}: {about?: boolean; projects?: boolean; programs?: boolean}) {
@@ -34,6 +35,7 @@ export default function PublicHeader({about = false, projects = false, programs 
       <Link href="/login" className="sh-nav-login">Sign in</Link>
     </nav>
     <Link href="/enquiry?property=Residential&program=pm-surya-ghar" scroll={false} className="sh-button sh-primary sh-header-cta">Apply for Subsidy</Link>
+    <AppearanceSwitch/>
     <Link href="/portal?notifications=1" className="sh-mobile-notifications" aria-label="Open workspace notifications"><Bell size={21}/></Link>
     <button className="sh-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-controls="public-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
   </header>;

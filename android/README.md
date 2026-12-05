@@ -2,6 +2,12 @@
 
 Installable Android workspace shell opening https://www.samerikapower.com/login. Requires Android 10 or newer and an internet connection. The existing hosted website supplies the pages, login, database and document storage; no server secrets or business records are bundled into the APK. Website deployments appear automatically in the app.
 
+The hosted interface includes a Light/Dark appearance switch in the workspace
+header and on sign-in pages. The choice is saved in WebView local storage and
+applies across pages, including dialogs and payment forms. This hosted change
+also applies to existing installed APKs; it does not change the native app version.
+Quotation paper and printed/downloaded documents keep their light presentation.
+
 Build from the repository root:
 
 ```sh

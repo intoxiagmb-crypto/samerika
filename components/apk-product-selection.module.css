@@ -1,12 +1,12 @@
-.selection { display: grid; gap: 16px; min-width: 0; margin: 22px 0; padding: 18px; border: 1px solid #dae5f4; border-radius: 20px; background: #f4f8ff; }
-.selection h3 { margin: 0; color: #123c6b; font-size: 18px; }
-.selection > p { margin: -8px 0 2px; color: #63758b; font-size: 13px; line-height: 1.5; }
+.selection { display: grid; gap: 16px; min-width: 0; margin: 22px 0; padding: 18px; border: 1px solid var(--ui-edge, #dae5f4); border-radius: 20px; background: var(--ui-paper, #f4f8ff); }
+.selection h3 { margin: 0; color: var(--ui-blue-ink, #123c6b); font-size: 18px; }
+.selection > p { margin: -8px 0 2px; color: var(--ui-muted, #63758b); font-size: 13px; line-height: 1.5; }
 .field { display: grid; gap: 8px; min-width: 0; }
-.field > span { display: flex; align-items: center; gap: 8px; color: #183e69; font-size: 14px; font-weight: 650; }
-.field b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #e0ebfc; color: #0754a7; font-size: 12px; }
-.field i { color: #b84738; font-style: normal; }
-.field input, .field select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 11px 12px; border: 1px solid #cddbed; border-radius: 12px; background: #fff; color: #153d68; font: inherit; font-size: 16px; }
+.field > span { display: flex; align-items: center; gap: 8px; color: var(--ui-blue-ink, #183e69); font-size: 14px; font-weight: 650; }
+.field b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--ui-blue-soft, #e0ebfc); color: var(--ui-blue-ink, #0754a7); font-size: 12px; }
+.field i { color: var(--ui-red-ink, #b84738); font-style: normal; }
+.field input, .field select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 11px 12px; border: 1px solid var(--ui-edge, #cddbed); border-radius: 12px; background: var(--ui-paper, #fff); color: var(--ui-blue-ink, #153d68); font: inherit; font-size: 16px; }
 .field input:focus-visible, .field select:focus-visible { outline: 3px solid #ffb64e; outline-offset: 2px; }
-.field small { color: #63758b; font-size: 12px; line-height: 1.5; }
+.field small { color: var(--ui-muted, #63758b); font-size: 12px; line-height: 1.5; }
 .field :disabled { opacity: .65; }
 @media (max-width: 360px) { .selection { padding: 13px; } }
