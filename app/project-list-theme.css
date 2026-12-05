@@ -1,6 +1,6 @@
 /* Projects use the blue welcome-card palette, with light text on web and APK. */
 .workspace .project-records-theme{
-  background:linear-gradient(120deg,#244f88 0%,#345f98 52%,#426da5 100%);
+  background:linear-gradient(120deg,#315d92 0%,#3b6598 52%,#456e9e 100%);
   border-color:#7699c4;
   color:#fff;
   box-shadow:0 8px 24px #193e6e12;
@@ -39,7 +39,12 @@
 .workspace .project-records-theme .records-table .text-link{color:#fff}
 .workspace .project-records-theme .records-table td small,
 .workspace .project-records-theme .records-table td[data-label]::before{color:#f0f5ff}
-.workspace .project-records-theme .project-row-actions .project-delete{color:#8b1019}
+.workspace .project-records-theme .project-row-actions{gap:10px}
+.workspace .project-records-theme .project-row-actions .icon-button{min-width:40px;min-height:44px;border:1px solid #ffffff80;border-radius:9px;background:#ffffff12;color:#fff}
+.workspace .project-records-theme .project-row-actions .icon-button:hover{background:#ffffff26}
+.workspace .project-records-theme .project-row-actions .project-delete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #f2b7b9;border-radius:9px;background:#fff1f0;color:#8b1019;font-weight:650;line-height:1.4}
+.workspace .project-records-theme .project-row-actions .project-delete:hover{background:#ffe1de;border-color:#e69b9e;color:#760c14}
+.workspace .project-records-theme .project-row-actions .project-delete:disabled{opacity:.65;cursor:wait}
 .workspace .project-records-theme .project-row-actions .project-delete svg{color:inherit}
 .workspace .project-records-theme .badge{background:#ffffff12;border-color:#ffffff65;color:#fff}
 .workspace .project-records-theme .project-current-status{background:#8a6100;border-color:#d2a128;color:#fff}
