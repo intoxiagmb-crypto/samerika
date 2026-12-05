@@ -4,6 +4,7 @@ import {CrmContent} from '@/components/crm-language';
 
 import ProjectPaymentDetails from './project-payment-details';
 import ProjectMaterialDetails from './project-material-details';
+import ProjectStatusSelect from './project-status-select';
 import { isOffGrid, offGridPhase, applicablePhases } from '@/lib/installation-workflow.mjs';
 import DocumentPreviewLink from './document-preview-link';
 import ProjectHistory from './project-history';
@@ -44,10 +45,8 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const draft = (id: string, saved = '') => notes[id] ?? saved;
   const input = (id: string, label: string, saved = '') => <CrmContent><input aria-label={label} placeholder={label} value={draft(id, saved)} disabled={saving || !live} onChange={event => setNotes(current => ({ ...current, [id]: event.target.value }))}/></CrmContent>;
   function selector(label: string, status: string, editable: boolean, change: (value: string) => void, blocked = false, choices = statuses, editingDetails = false) {
-    return editable && live ? <CrmContent><select aria-label={`${label} status`} value={displayStatus(status)} disabled={saving || editingDetails || (!admin && blocked)} onChange={event => change(event.target.value)}>
-      {![...choices, 'Approved'].includes(displayStatus(status)) && <option value={displayStatus(status)}>{status}</option>}
-      {choices.map(value => <option key={value} value={value}>{value}</option>)}
-    </select></CrmContent> : <CrmContent><span className="project-step-status">{displayStatus(status)}</span></CrmContent>;
+    const value = displayStatus(status);
+    return editable && live ? <ProjectStatusSelect label={`${label} status`} value={value} options={choices.includes(value) ? choices : [value, ...choices]} disabled={saving || editingDetails || (!admin && blocked)} onChange={change}/> : <CrmContent><span className="project-step-status">{value}</span></CrmContent>;
   }
   function row(id: string, label: string, status: string, control: React.ReactNode, content?: React.ReactNode, hint?: string) {
     const done = status === 'Completed' || status === 'Cash';
