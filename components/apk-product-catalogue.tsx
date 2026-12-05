@@ -1,4 +1,6 @@
 'use client';
+import {CrmContent} from '@/components/crm-language';
+
 
 import { useMemo, useState } from 'react';
 import { ArrowRight, Package, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
@@ -27,7 +29,7 @@ const capacityOf = (row: Row) => {
 function FilterRow({ label, values, value, onChange }: {
   label: string; values: string[]; value: string; onChange: (value: string) => void;
 }) {
-  return <fieldset className={styles.filterGroup}>
+  return <CrmContent><fieldset className={styles.filterGroup}>
     <legend>{label}</legend>
     <div className={styles.pills}>
       {['', ...values].map(option => <button key={option} type="button"
@@ -35,7 +37,7 @@ function FilterRow({ label, values, value, onChange }: {
         className={normalize(value) === normalize(option) ? styles.selected : undefined}
         onClick={() => onChange(option)}>{option || 'All'}</button>)}
     </div>
-  </fieldset>;
+  </fieldset></CrmContent>;
 }
 
 export default function ApkProductCatalogue(props: Props) {
@@ -68,7 +70,7 @@ export default function ApkProductCatalogue(props: Props) {
     try { await props.onRefresh(); } finally { setRefreshing(false); }
   };
 
-  return <section className={styles.catalogue} aria-label="Products and solar kits">
+  return <CrmContent><section className={styles.catalogue} aria-label="Products and solar kits">
     <div className={styles.actions}>
       {props.admin && <button type="button" className={styles.add} disabled={props.saving} onClick={props.onAdd}><Plus size={16}/> Add product</button>}
       <button type="button" className={styles.iconButton} disabled={refreshing || props.saving} onClick={refresh} aria-label={refreshing ? 'Refreshing catalogue' : 'Refresh catalogue'}>
@@ -111,5 +113,5 @@ export default function ApkProductCatalogue(props: Props) {
         {hasFilters && <button type="button" onClick={reset}>Reset filters</button>}
       </div>}
     </div>
-  </section>;
+  </section></CrmContent>;
 }

@@ -3,6 +3,7 @@ import { appPresentationScript } from '@/lib/app-presentation.mjs';
 import SiteFooter from '@/components/site-footer';
 import MobileNavigation from '@/components/mobile-navigation';
 import './globals.css';
+import './crm.css';
 import './reference-theme.css';
 import './brand.css';
 import './samerika-theme.css';

@@ -1,4 +1,6 @@
 'use client';
+import {CrmContent} from '@/components/crm-language';
+
 
 import { useId } from 'react';
 import styles from './apk-product-selection.module.css';
@@ -25,7 +27,7 @@ export default function ApkProductSelection({ fields, brands, saving }: {
   const brandOptions = [...new Map(brands.map(value => [value.trim().toLowerCase(), value.trim()]))
     .values()].filter(Boolean).sort((a, b) => a.localeCompare(b));
 
-  return <section className={styles.selection} aria-label="Product selection">
+  return <CrmContent><section className={styles.selection} aria-label="Product selection">
     <h3>Product selection</h3>
     <p>Choose the brand, size and system type for this product.</p>
     <label className={styles.field}>
@@ -47,5 +49,5 @@ export default function ApkProductSelection({ fields, brands, saving }: {
         {system?.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>
-  </section>;
+  </section></CrmContent>;
 }

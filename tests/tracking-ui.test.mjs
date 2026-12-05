@@ -39,6 +39,17 @@ const project = {
 };
 const shared = { records: [], requiredDocuments: ['Electricity bill'] };
 
+test('Hindi CRM labels preserve canonical select values and literal customer data',()=>{
+ const {CrmLanguageProvider,CrmContent,CrmRaw}=component(resolve(root,'components/crm-language.tsx'));
+ const html=renderToStaticMarkup(React.createElement(CrmLanguageProvider,{user:{id:'admin',profile:{language:'hi'}}},React.createElement(Timeline,{...shared,project:{...project,status:'Completed'},role:'ADMIN'})));
+ assert.match(html,/इंस्टॉलेशन की प्रगति/);assert.match(html,/बैंक अनुमोदन/);assert.match(html,/value="Completed"/);assert.match(html,/>पूरा हुआ<\/option>/);assert.doesNotMatch(html,/>Completed<\/option>/);
+ const option=React.createElement('select',{defaultValue:'Pending'},React.createElement('option',null,'Pending'));
+ const literal=React.createElement(CrmRaw,null,'Pending');
+ const form=renderToStaticMarkup(React.createElement(CrmLanguageProvider,{user:{id:'partner',profile:{language:'hi'}}},React.createElement(CrmContent,null,option,literal,React.createElement('input',{defaultValue:'Customer name',placeholder:'Customer name'}))));
+ assert.match(form,/value="Pending" selected="">लंबित/);assert.match(form,/Pending<input/);assert.match(form,/placeholder="ग्राहक का नाम"/);assert.match(form,/value="Customer name"/);
+ const publicHtml=renderToStaticMarkup(React.createElement(CrmContent,null,'Dashboard'));assert.equal(publicHtml,'Dashboard');
+});
+
 test('admin timeline controls stay enabled for old and completed projects without approval prompts',()=>{
  for(const status of ['Survey','Completed']){
   const html=renderToStaticMarkup(React.createElement(Timeline,{...shared,project:{...project,status},role:'ADMIN'}));

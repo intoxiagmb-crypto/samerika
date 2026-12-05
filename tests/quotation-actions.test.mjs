@@ -19,6 +19,7 @@ function setup({android=true,native=true,fileSharing=true,role='SALES',status='S
  if(native)window.SamerikaNative={sharePdf:async options=>{calls.native.push(options);}};
  const context={module:loaded,exports:loaded.exports,
   require:name=>name==='react'?{useState:initial=>{const i=cursor++;if(!(i in state))state[i]=initial;return [state[i],value=>{state[i]=value;}];}}:
+   name==='@/components/crm-language'?{CrmContent:({children})=>children,CrmRaw:({children})=>children}:
    name==='@/hooks/use-android-app'?{useAndroidApp:()=>android}:
    name==='@/lib/quotation-policy.mjs'?{whatsappNumber}:require(name),
   window,location:{origin:'https://www.samerikapower.com'},File,URL,console,

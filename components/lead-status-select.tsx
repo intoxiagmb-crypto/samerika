@@ -1,4 +1,6 @@
 'use client';
+import {CrmContent} from '@/components/crm-language';
+
 
 import { useState } from 'react';
 import { Select } from 'radix-ui';
@@ -19,7 +21,7 @@ type Props = {
 export default function LeadStatusSelect({ label, options, name, value, defaultValue, required, disabled, onChange }: Props) {
   const [selection, setSelection] = useState(defaultValue ?? options[0]?.value ?? '');
   const selected = value ?? selection;
-  return <div className="lead-status-control">
+  return <CrmContent><div className="lead-status-control">
     {name && <input type="hidden" name={name} value={selected} disabled={disabled}/>}
     <Select.Root value={selected} required={required} disabled={disabled} onValueChange={next => { setSelection(next); onChange?.(next); }}>
       <Select.Trigger className="lead-status-trigger" aria-label={label} style={leadStatusStyle(selected)}>
@@ -39,5 +41,5 @@ export default function LeadStatusSelect({ label, options, name, value, defaultV
         </Select.Content>
       </Select.Portal>
     </Select.Root>
-  </div>;
+  </div></CrmContent>;
 }

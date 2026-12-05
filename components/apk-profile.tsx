@@ -1,4 +1,6 @@
 'use client';
+import {CrmContent,CrmRaw} from '@/components/crm-language';
+
 
 import { Building2, Mail, MapPin, Phone, Pencil, LogOut, LoaderCircle, ShieldCheck } from 'lucide-react';
 
@@ -25,10 +27,10 @@ export default function ApkProfile({ user, roleLabel, busy, signingOut, onEdit, 
     { label: 'City', value: profile.city, icon: MapPin },
     { label: 'Address', value: profile.address, icon: MapPin },
   ];
-  return <section className="apk-profile" aria-label="Your account">
+  return <CrmContent><section className="apk-profile" aria-label="Your account">
     <div className="apk-profile-identity">
-      <span className="apk-profile-avatar" aria-hidden="true">{user.name.slice(0, 2).toUpperCase()}</span>
-      <h2>{user.name}</h2>
+      <span className="apk-profile-avatar" aria-hidden="true"><CrmRaw>{user.name.slice(0, 2).toUpperCase()}</CrmRaw></span>
+      <h2><CrmRaw>{user.name}</CrmRaw></h2>
       <p>{roleLabel}</p>
       <span className="apk-profile-status"><ShieldCheck size={15}/>{user.status}</span>
     </div>
@@ -45,5 +47,5 @@ export default function ApkProfile({ user, roleLabel, busy, signingOut, onEdit, 
       </button>
       <p>Sign out of your account on this device.</p>
     </div>
-  </section>;
+  </section></CrmContent>;
 }

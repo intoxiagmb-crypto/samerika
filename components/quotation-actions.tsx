@@ -1,4 +1,6 @@
 'use client';
+import {CrmContent} from '@/components/crm-language';
+
 
 import {useState} from 'react';
 import {Download,MessageCircle,LoaderCircle,Share2} from 'lucide-react';
@@ -12,7 +14,7 @@ type NativeWindow=Window & {SamerikaNative?:{sharePdf:(options:{url:string;name:
 type ShareTarget='any'|'whatsapp';
 
 export function QuotationPrintButton(){
- return <button className="button button-secondary quotation-print-button" onClick={()=>window.print()}><Download size={16}/> Print / save A4 PDF</button>;
+ return <CrmContent><button className="button button-secondary quotation-print-button" onClick={()=>window.print()}><Download size={16}/> Print / save A4 PDF</button></CrmContent>;
 }
 
 export default function QuotationActions({quote,role}:{quote:Row;role:string}){
@@ -86,7 +88,7 @@ export default function QuotationActions({quote,role}:{quote:Row;role:string}){
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
 
- return <section className="quotation-actions" aria-label="Download and share quotation" aria-busy={busy}>
+ return <CrmContent><section className="quotation-actions" aria-label="Download and share quotation" aria-busy={busy}>
   <div className="credential-actions">
    <a className="button button-secondary quotation-print-button" href={pdfPath} download><Download size={16}/> Download PDF</a>
    {!androidApp&&<QuotationPrintButton/>}
@@ -103,5 +105,5 @@ export default function QuotationActions({quote,role}:{quote:Row;role:string}){
   {role==='ADMIN'&&<p>Revoking shared links does not recall PDF files already sent.</p>}
   {notice&&<p role="status">{notice}</p>}
   {error&&<p className="alert error" role="alert">{error}</p>}
- </section>;
+ </section></CrmContent>;
 }

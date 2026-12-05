@@ -13,6 +13,50 @@ async function database(){const client=createClient({url:':memory:'});clients.pu
 async function setup(){const db=await database(),s=new Business(db);const users={};for(const role of ['ADMIN','PARTNER','SALES','CUSTOMER','MANAGER','TECHNICAL','VERIFIER','FINANCE']){const identity={userId:role.toLowerCase(),email:`${role.toLowerCase()}@example.test`,displayName:role};let u=await s.user(identity,role==='PARTNER'?'PARTNER':undefined);if(role!=='ADMIN'){if(role==='PARTNER'){const kyc=await s.upload(u,{projectId:'',documentType:'Partner KYC',name:'business.pdf',mime:'application/pdf',size:100,key:'kyc-test'});await s.act(users.ADMIN,'record.update',{id:kyc,status:'Verified',note:'Business verified'});}await s.act(users.ADMIN,'user.update',{id:u.id,role,status:'Active'});u=await s.user(identity);}users[role]=u;}await s.act(users.ADMIN,'settings',{...DEFAULT_SETTINGS,state:'Rajasthan',quotationTerms:'Company-approved terms'});return {db,s,u:users};}
 const lead={name:'Test Customer',email:'customer@example.test',mobile:'9876543210',address:'12 Test Lane',city:'Jaipur',state:'Rajasthan',pin:'302001',capacity:3,system:'On-grid',property:'Residential',finance:'Finance',remarks:'Test installation'};
 
+test('admin assigns tasks with private feeds, automatic reminders, status history and reassignment',async()=>{
+ const {s,u}=await setup();const {taskToday}=await import('../lib/tasks.mjs');
+ const input={title:'Call customer',description:'Confirm the site visit',assigneeId:u.SALES.id,dueDate:taskToday(),priority:'High'};
+ for(const role of ['SALES','MANAGER','PARTNER','CUSTOMER'])await assert.rejects(s.act(u[role],'task.create',input),e=>e.status===403);
+ await assert.rejects(s.act(u.ADMIN,'task.create',{...input,assigneeId:u.CUSTOMER.id}),/active employee/);
+ const id=await s.act(u.ADMIN,'task.create',input);
+ const get=()=>s.one('SELECT * FROM records WHERE id=?',id);
+ let task=await get();assert.equal(task.status,'Pending');assert.equal(task.project_id,null);
+ assert.equal((await s.snapshot(u.SALES)).records.filter(row=>row.kind==='task').length,1);
+ for(const role of ['PARTNER','MANAGER','CUSTOMER','TECHNICAL'])assert.equal((await s.snapshot(u[role])).records.some(row=>row.id===id),false);
+ const notifications=(await s.snapshot(u.SALES)).notifications.filter(row=>row.entity_id===id);
+ assert.equal(notifications.length,2);assert.ok(notifications.some(row=>row.message.startsWith('Task assigned:')));assert.ok(notifications.some(row=>row.message.startsWith('Task due:')));
+ assert.equal((await s.snapshot(u.SALES)).notifications.filter(row=>row.entity_id===id).length,2,'Refresh does not duplicate reminders');
+ await assert.rejects(s.act(u.PARTNER,'task.update',{id,version:task.version,status:'Completed'}),e=>e.status===403);
+ await assert.rejects(s.act(u.SALES,'task.update',{id,version:task.version,assigneeId:u.PARTNER.id}));
+ await s.act(u.SALES,'task.update',{id,version:task.version,status:'In Progress',comment:'Visit scheduled'});
+ await assert.rejects(s.act(u.ADMIN,'task.update',{id,version:task.version,status:'Completed'}),e=>e.status===409);
+ task=await get();assert.equal(task.data.history.at(-1).updatedBy,u.SALES.name);
+ assert.ok((await s.snapshot(u.ADMIN)).notifications.some(row=>row.entity_id===id&&row.message.startsWith('Task updated:')));
+ await s.act(u.ADMIN,'task.update',{id,version:task.version,assigneeId:u.PARTNER.id});
+ task=await get();assert.equal(task.status,'Pending');assert.equal((await s.snapshot(u.SALES)).records.some(row=>row.id===id),false);
+ assert.ok((await s.snapshot(u.PARTNER)).records.some(row=>row.id===id));
+ await s.act(u.PARTNER,'task.update',{id,version:task.version,status:'Completed'});
+ task=await get();assert.ok(task.data.completedAt);assert.equal(task.data.history.length,4);
+ await s.act(u.ADMIN,'task.update',{id,version:task.version,status:'Cancelled'});
+ task=await get();await assert.rejects(s.act(u.PARTNER,'task.update',{id,version:task.version,status:'Pending'}),/cancelled/);
+ await s.act(u.ADMIN,'task.update',{id,version:task.version,status:'Pending'});
+ assert.equal((await get()).data.completedAt,null);
+ const audit=await s.all("SELECT * FROM audit WHERE entity_id=?",id);assert.equal(audit.length,6);
+});
+
+test('language preference is account specific and does not overwrite profile or role',async()=>{
+ const {s,u}=await setup();await s.run("UPDATE users SET profile=? WHERE id=?",JSON.stringify({company:'Example',city:'Patna'}),u.PARTNER.id);
+ await s.act(u.PARTNER,'preference.language',{language:'hi',id:u.ADMIN.id,role:'ADMIN'});
+ const partner=await s.one('SELECT * FROM users WHERE id=?',u.PARTNER.id);
+ assert.deepEqual(partner.profile,{company:'Example',city:'Patna',language:'hi'});assert.equal(partner.role,'PARTNER');
+ assert.equal((await s.one('SELECT * FROM users WHERE id=?',u.ADMIN.id)).profile.language,undefined);
+ await s.act(u.PARTNER,'profile',{name:'Partner updated',company:'Updated company'});
+ assert.equal((await s.one('SELECT * FROM users WHERE id=?',u.PARTNER.id)).profile.language,'hi');
+ await s.act(u.PARTNER,'preference.language',{language:'en'});
+ assert.equal((await s.one('SELECT * FROM users WHERE id=?',u.PARTNER.id)).profile.language,'en');
+ await assert.rejects(s.act(u.ADMIN,'preference.language',{language:'invalid'}));
+});
+
 test('admin directly edits every timeline status on active and completed projects with history and version checks',async()=>{
  const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
  const get=()=>s.one('SELECT * FROM projects WHERE id=?',projectId);

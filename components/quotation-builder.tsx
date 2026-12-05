@@ -1,4 +1,6 @@
 'use client';
+import {CrmContent} from '@/components/crm-language';
+
 import { useState } from 'react';
 import QuotationItemSelect from './quotation-item-select';
 import { Plus, Trash2, X, FileText, LoaderCircle } from 'lucide-react';
@@ -28,7 +30,7 @@ export default function QuotationBuilder({ data, projectId, saving, error, onClo
       return { productId: product.id, name: product.data.name, description: product.data.description, warranty: product.data.warranty, hsn: product.data.hsn || '', unit: product.data.unit || 'Pcs', quantity: Number(item.quantity), unitPrice: product.amount, priceTaxMode: product.data.priceTaxMode ?? 'exclusive', taxRate: product.data.taxRate ?? data.settings.taxRate };
     }), { taxRate: data.settings.taxRate });
   } catch (e) { validation = (e as Error).message; }
-  return <div className="modal-backdrop quotation-builder-backdrop" onClick={() => !saving && onClose()}><section className="quotation-builder" role="dialog" aria-modal="true" aria-labelledby="quotation-builder-title" onClick={e => e.stopPropagation()}>
+  return <CrmContent><div className="modal-backdrop quotation-builder-backdrop" onClick={() => !saving && onClose()}><section className="quotation-builder" role="dialog" aria-modal="true" aria-labelledby="quotation-builder-title" onClick={e => e.stopPropagation()}>
     <header className="quotation-builder-heading"><div><span className="eyebrow">CUSTOMER → ITEMS → QUOTATION</span><h2 id="quotation-builder-title">Create quotation</h2><p>Select a customer, items and validity date. Rates, GST and totals fill in automatically.</p></div><button className="icon-button" aria-label="Close quotation" disabled={saving} onClick={onClose}><X size={20}/></button></header>
     <form onSubmit={e => { e.preventDefault(); if (customer && totals && taxLocation && validUntil) onSave({ customerId, ...(projectId ? { projectId } : {}), items: items.map(({ productId, quantity }) => ({ productId, quantity: Number(quantity) })), validUntil }); }}>
       <fieldset disabled={saving} className="quotation-fields"><div className="quotation-input-grid"><label className="form-field"><span>Customer name *</span><select autoFocus required value={customerId} disabled={!!projectId} onChange={e => setCustomerId(e.target.value)}><option value="">Select customer</option>{customers.map((l: Row) => <option key={l.id} value={l.id}>{l.name} · {l.mobile} · {l.data.city}</option>)}</select></label><label className="form-field"><span>Valid until *</span><input type="date" required min={new Date().toISOString().slice(0, 10)} value={validUntil} onChange={e => setValidUntil(e.target.value)}/></label></div>
@@ -48,5 +50,5 @@ export default function QuotationBuilder({ data, projectId, saving, error, onClo
       {validation && <p className="quotation-validation" role="status">{validation}</p>}{error && <div className="alert error" role="alert">{error}</div>}
       <footer className="quotation-builder-footer"><div><small>Quotation total</small><strong>{totals ? `₹${quoteMoney(totals.total)}` : '—'}</strong></div><button type="button" className="button button-secondary" onClick={onClose} disabled={saving}>Cancel</button><button type="submit" className="button button-glow" disabled={saving || !customer || !totals || !taxLocation || !validUntil || customer.data.qualificationRequired}>{saving ? <LoaderCircle size={17} className="spin"/> : <FileText size={17}/>} {saving ? 'Saving…' : 'Save & view quotation'}</button></footer>
     </form>
-  </section></div>;
+  </section></div></CrmContent>;
 }
