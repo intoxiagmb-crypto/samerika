@@ -4,7 +4,7 @@
 .workspace.dashboard-workspace .workspace-header{background:#f5f9ffb8;border-color:#dce8f7}
 .workspace.dashboard-workspace .page-heading{margin-bottom:22px}
 .workspace.dashboard-workspace .page-heading h1{font-size:32px;color:#0b2448;letter-spacing:-1px}
-.workspace.dashboard-workspace .page-heading>div:first-child:after{content:'';display:block;width:66px;height:4px;margin-top:12px;border-radius:8px;background:#6ad529}
+.workspace.dashboard-workspace .page-heading>div:first-child:after{content:'';display:block;width:66px;height:4px;margin-top:12px;border-radius:8px;background:var(--brand-orange)}
 .workspace .eco-dashboard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(260px,1fr);grid-template-areas:'welcome welcome schedule' 'totals totals schedule' 'pipeline progress updates' 'recent recent updates';gap:18px;align-items:start;color:#142f51}
 .workspace .eco-dashboard :is(section,div){min-width:0}
 .workspace .eco-dashboard button{font:inherit;cursor:pointer}
@@ -13,20 +13,20 @@
 .workspace .eco-welcome{grid-area:welcome;position:relative;isolation:isolate;overflow:hidden;min-height:248px;border-radius:23px;padding:26px 28px;background:#07305e url('/images/solar-rooftop-feature.webp') center 34%/cover no-repeat;box-shadow:0 6px 20px #123d6812;border:1px solid #c7dcf0}
 .workspace .eco-welcome:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#03234ff5 0%,#063467ed 38%,#07386773 67%,#04366008)}
 .workspace .eco-welcome-copy{position:relative;z-index:2;max-width:76%}
-.workspace .eco-welcome-kicker{font-size:10px;letter-spacing:1.1px;font-weight:700;color:#b5f363}
+.workspace .eco-welcome-kicker{font-size:10px;letter-spacing:1.1px;font-weight:700;color:#ffb75b}
 .workspace .eco-welcome h2{color:#fff;font-size:33px;line-height:1.25;letter-spacing:-.9px;margin:13px 0 10px;font-weight:700;overflow-wrap:anywhere}
 .workspace .eco-welcome h2>span{color:#ffd64a}
 .workspace .eco-welcome p{color:#e4efff;font-size:14px;line-height:1.65;margin:0}
-.workspace .eco-welcome button{display:inline-flex;align-items:center;gap:12px;padding:10px 17px;min-height:42px;border:1px solid #ff8500;border-radius:999px;background:#ff8500;color:#102b58;font-size:12px;font-weight:750;margin-top:18px}
+.workspace .eco-welcome button{display:inline-flex;align-items:center;gap:12px;padding:10px 17px;min-height:42px;border:1px solid var(--brand-orange);border-radius:999px;background:var(--brand-orange);color:#102b58;font-size:12px;font-weight:750;margin-top:18px}
 .workspace .eco-welcome button:hover{background:#ed7800;border-color:#ed7800}
 .workspace .eco-leaves{position:absolute;right:-7px;bottom:-10px;width:100px;height:140px;transform:rotate(-15deg);z-index:1;pointer-events:none}
-.workspace .eco-leaves i{position:absolute;width:47px;height:91px;border-radius:100% 0 100% 0;background:linear-gradient(140deg,#a6e337,#2c8b22);transform:rotate(-35deg);bottom:0;left:10px}
+.workspace .eco-leaves i{position:absolute;width:47px;height:91px;border-radius:100% 0 100% 0;background:linear-gradient(140deg,#ffc15b,#f07800);transform:rotate(-35deg);bottom:0;left:10px}
 .workspace .eco-leaves i:nth-child(2){left:44px;bottom:30px;transform:rotate(20deg)}
 .workspace .eco-leaves i:nth-child(3){left:27px;bottom:75px;width:33px;height:70px;transform:rotate(8deg)}
 .workspace .eco-totals{grid-area:totals;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .workspace .eco-total{--metric:#0969e6;--metric-soft:#e4f0ff;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:11px;width:100%;padding:19px 15px;min-height:100px;text-align:left;background:#fff;border:1px solid #dce7f7;border-radius:19px;box-shadow:0 3px 10px #244e8110}
 .workspace .eco-total:after{content:'';position:absolute;bottom:-32px;right:-18px;width:72%;height:52px;background:var(--metric-soft);border:1px solid color-mix(in srgb,var(--metric) 22%,transparent);border-radius:50% 65% 0 0;transform:rotate(-8deg);z-index:-1}
-.workspace .eco-total.tone-green{--metric:#149933;--metric-soft:#e5f9df}
+.workspace .eco-total.tone-orange{--metric:#c45b00;--metric-soft:#fff0dc}
 .workspace .eco-total.tone-purple{--metric:#7d3bdd;--metric-soft:#efe5ff}
 .workspace .eco-total-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border:5px solid var(--metric-soft);border-radius:50%;background:var(--metric-soft);color:var(--metric)}
 .workspace .eco-total-value{flex:1;min-width:0}
@@ -55,9 +55,9 @@
 .workspace .eco-stages li:first-child:before{left:50%}
 .workspace .eco-stages li:last-child:before{right:50%}
 .workspace .eco-stages i{position:relative;z-index:1;display:block;width:12px;height:12px;border-radius:50%;background:#0794f6;margin-bottom:9px}
-.workspace .eco-stages .stage-dot-1{background:#74db27}
+.workspace .eco-stages .stage-dot-1{background:var(--brand-orange)}
 .workspace .eco-stages .stage-dot-2{background:#f0c519}
-.workspace .eco-stages .stage-dot-3{background:#a1e72c}
+.workspace .eco-stages .stage-dot-3{background:#ffad42}
 .workspace .eco-stages li>span{min-height:26px}
 .workspace .eco-stages strong{font-size:11px;font-weight:500;margin-top:3px}
 .workspace .eco-progress{grid-area:progress}
@@ -69,17 +69,17 @@
 .workspace .eco-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:8}
 .workspace .eco-ring-track{stroke:#e7eef9}
 .workspace .eco-ring-value{stroke:#0789f3;stroke-linecap:round}
-.workspace .ring-1 .eco-ring-value{stroke:#16be59}
+.workspace .ring-1 .eco-ring-value{stroke:var(--brand-orange)}
 .workspace .eco-ring strong{font-size:23px;font-weight:750;letter-spacing:-.5px}
 .workspace .eco-ring strong small{font-size:13px}
 .workspace .eco-progress-project>b{font-size:11px;line-height:1.4;text-align:center;overflow-wrap:anywhere}
 .workspace .eco-progress-project>small{font-size:10px;line-height:1.4;color:#647b97;overflow-wrap:anywhere}
-.workspace .eco-capacity{display:flex;align-items:center;gap:9px;border:1px solid #d8efcd;border-radius:14px;background:linear-gradient(110deg,#e9fadd,#f3ffed);padding:12px;color:#1b542e}
-.workspace .eco-capacity>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#c3f295;flex-shrink:0}
+.workspace .eco-capacity{display:flex;align-items:center;gap:9px;border:1px solid #f4d5ad;border-radius:14px;background:linear-gradient(110deg,#fff0db,#fff8ee);padding:12px;color:#9c4d00}
+.workspace .eco-capacity>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffdbab;flex-shrink:0}
 .workspace .eco-capacity>div{flex:1}
-.workspace .eco-capacity strong{display:block;font-size:18px;color:#123b30;overflow-wrap:anywhere}
-.workspace .eco-capacity small{display:block;font-size:10px;line-height:1.5;color:#4b6f5d}
-.workspace .eco-capacity>svg{color:#61bf25;flex-shrink:0}
+.workspace .eco-capacity strong{display:block;font-size:18px;color:#12345a;overflow-wrap:anywhere}
+.workspace .eco-capacity small{display:block;font-size:10px;line-height:1.5;color:#805f3f}
+.workspace .eco-capacity>svg{color:var(--brand-orange);flex-shrink:0}
 .workspace .eco-schedule{grid-area:schedule;align-self:stretch}
 .workspace .eco-schedule-count{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;color:#506f98;font-size:12px}
 .workspace .eco-schedule-date{display:flex;align-items:center;gap:9px;border-top:1px solid #e9eff8;padding-top:13px;color:#24466e;font-size:12px;font-weight:600;margin-bottom:16px}
@@ -103,7 +103,7 @@
 .workspace .eco-update-list button.crm-notification-item:hover{background:#edf5ff;border-color:#bcd5f6}
 .workspace .eco-update-list .crm-notification-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:50%;background:#e0eeff;color:#0878e6}
 .workspace .eco-update-list .crm-notification-item:nth-child(2) .crm-notification-icon{background:#eee3ff;color:#7537d1}
-.workspace .eco-update-list .crm-notification-item:nth-child(3) .crm-notification-icon{background:#e0f8d9;color:#23913a}
+.workspace .eco-update-list .crm-notification-item:nth-child(3) .crm-notification-icon{background:#fff0db;color:#c45b00}
 .workspace .eco-update-list .crm-notification-copy{flex:1;min-width:0;display:grid;gap:6px}
 .workspace .eco-update-list .crm-notification-customer{font-size:11px;font-weight:650;line-height:1.5;color:#173b67;overflow-wrap:anywhere}
 .workspace .eco-update-list .crm-notification-customer>svg{display:none}
