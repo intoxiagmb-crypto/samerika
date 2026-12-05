@@ -1,64 +1,112 @@
-/* Projects use the blue welcome-card palette, with light text on web and APK. */
-.workspace .project-records-theme{
-  background:linear-gradient(120deg,#315d92 0%,#3b6598 52%,#456e9e 100%);
-  border-color:#7699c4;
-  color:#fff;
-  box-shadow:0 8px 24px #193e6e12;
-}
-.workspace .project-records-theme .table-toolbar{
-  background:#ffffff06;
-  border-color:#ffffff2e;
-}
-.workspace .project-records-theme .table-toolbar .search-field{
-  background:#ffffff12;
-  border-color:#ffffff45;
-  color:#fff;
-}
-.workspace .project-records-theme .table-toolbar .search-field input{
-  background:transparent;
-  color:#fff;
-}
-.workspace .project-records-theme .table-toolbar .search-field input::placeholder{color:#edf4ff;opacity:1}
-.workspace .project-records-theme .table-toolbar .search-field kbd{background:#ffffff12;border-color:#ffffff35;color:#edf4ff}
-.workspace .project-records-theme .table-toolbar .record-filters{color:#f5f8ff}
-.workspace .project-records-theme .table-toolbar .record-filters select,
-.workspace .project-records-theme .table-toolbar .record-filters>.icon-button{
-  background:#ffffff14;
-  color:#fff;
-  border-color:#ffffff40;
-  color-scheme:dark;
-}
-.workspace .project-records-theme .record-filters select option{background:#fff;color:#244b79}
-.workspace .project-records-theme .records-table th{background:#15345a32;border-color:#ffffff2e;color:#fff}
-.workspace .project-records-theme .records-table tbody tr{background:transparent;border:2px solid #f4f8ff}
-.workspace .project-records-theme .records-table tbody tr:nth-child(even){background:#ffffff06}
-.workspace .project-records-theme .records-table td{background:transparent;color:#fff;border-color:#f4f8ff}
-.workspace .project-records-theme .records-table tr:hover td{background:#ffffff0d}
-.workspace .project-records-theme .records-table .table-name,
-.workspace .project-records-theme .records-table .icon-button,
-.workspace .project-records-theme .records-table .text-link{color:#fff}
-.workspace .project-records-theme .records-table td small,
-.workspace .project-records-theme .records-table td[data-label]::before{color:#f0f5ff}
-.workspace .project-records-theme .project-row-actions{gap:10px}
-.workspace .project-records-theme .project-row-actions .icon-button{min-width:40px;min-height:44px;border:1px solid #ffffff80;border-radius:9px;background:#ffffff12;color:#fff}
-.workspace .project-records-theme .project-row-actions .icon-button:hover{background:#ffffff26}
-.workspace .project-records-theme .project-row-actions .project-delete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border:1px solid #f2b7b9;border-radius:9px;background:#fff1f0;color:#8b1019;font-weight:650;line-height:1.4}
-.workspace .project-records-theme .project-row-actions .project-delete:hover{background:#ffe1de;border-color:#e69b9e;color:#760c14}
-.workspace .project-records-theme .project-row-actions .project-delete:disabled{opacity:.65;cursor:wait}
-.workspace .project-records-theme .project-row-actions .project-delete svg{color:inherit}
-.workspace .project-records-theme .badge{background:#ffffff12;border-color:#ffffff65;color:#fff}
-.workspace .project-records-theme .project-current-status{background:#8a6100;border-color:#d2a128;color:#fff}
-.workspace .project-records-theme .project-current-status>span{background:#ffe3a0}
-.workspace .project-records-theme .project-current-status.is-done{background:#0e694633;border-color:#a3dec2;color:#fff}
-.workspace .project-records-theme .project-current-status.is-done>span{background:#a8edc9}
-.workspace .project-records-theme .project-current-status.is-held,
-.workspace .project-records-theme .badge.red{background:#9b332d33;border-color:#ffc3b7;color:#fff}
-.workspace .project-records-theme .project-current-status.is-held>span{background:#ffc3b7}
-.workspace .project-records-theme .table-footer{background:#173a651a;border-color:#ffffff2e;color:#f0f5ff}
-.workspace .project-records-theme .empty,
-.workspace .project-records-theme .empty :is(h3,p,svg){color:#f5f8ff}
-.workspace .project-records-theme :is(button,input,select):focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* Shared Projects Overview for the website and Android WebView. */
+.workspace .projects-overview{background:#fff;border:1px solid #e0e7f0;border-radius:24px;box-shadow:0 8px 30px #16375c08;overflow:hidden;color:#152a43}
+.workspace .projects-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 24px 20px}
+.workspace .projects-overview-title{display:flex;align-items:center;gap:16px;min-width:0}
+.workspace .projects-overview-emblem{display:grid;place-items:center;flex:0 0 58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#123f6d,#071e3b);color:#fff;box-shadow:0 4px 12px #15385b18}
+.workspace .projects-overview h1{font-size:26px;line-height:1.25;letter-spacing:-.7px;margin:0;color:#10263f;font-weight:750}
+.workspace .projects-overview-heading p{font-size:14px;line-height:1.6;color:#5a6e87;margin:5px 0 0}
+.workspace .projects-overview-heading-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.workspace .projects-overview button{font-family:inherit;cursor:pointer}
+.workspace .projects-overview-heading-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;min-height:44px;padding:10px 15px;font-size:13px;font-weight:650;line-height:1.4}
+.workspace .projects-overview .projects-new{background:#07883f;border:1px solid #087a3b;color:#fff;box-shadow:0 3px 9px #07883f15}
+.workspace .projects-overview .projects-new:hover{background:#076e35}
+.workspace .projects-overview .projects-export{background:#fff;border:1px solid #d7e2ef;color:#47617f}
+.workspace .projects-overview-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:0 24px 20px}
+.workspace .projects-search{display:flex;align-items:center;gap:9px;flex:1 1 240px;max-width:390px;min-width:0;border:1px solid #dce5f0;border-radius:11px;background:#f6f8fc;padding:0 12px;color:#647e9e}
+.workspace .projects-search input{width:100%;min-width:0;min-height:44px;padding:10px 0;background:transparent;border:0;border-radius:0;box-shadow:none;font:inherit;font-size:14px;color:#183653;outline:none}
+.workspace .projects-search:focus-within{border-color:#437ab6;box-shadow:0 0 0 3px #437ab619}
+.workspace .projects-search input::placeholder{color:#64748b;opacity:1}
+.workspace .projects-search>svg{flex-shrink:0}
+.workspace .projects-filters{display:flex;align-items:center;gap:9px;min-width:0}
+.workspace .projects-filters select{min-width:0;max-width:230px;min-height:44px;padding:10px 12px;border:1px solid #dce5f0;border-radius:10px;background:#fff;color:#35516f;font:inherit;font-size:13px;color-scheme:light}
+.workspace .projects-refresh{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;background:#f5f8fc;border:1px solid #d6e2f0;border-radius:10px;color:#315a88}
+.workspace .projects-overview-table-wrap{overflow-x:auto;margin:0 12px}
+.workspace .projects-overview-table{border-collapse:separate;border-spacing:0;width:100%;min-width:880px;text-align:left}
+.workspace .projects-overview-table thead{background:linear-gradient(100deg,#0d315a,#081f3b);color:#fff}
+.workspace .projects-overview-table th{padding:18px 16px;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;border:0}
+.workspace .projects-overview-table th:first-child{border-radius:14px 0 0 0}
+.workspace .projects-overview-table th:last-child{border-radius:0 14px 0 0}
+.workspace .projects-overview-table th>span{display:flex;align-items:center;gap:10px}
+.workspace .projects-overview-table td{padding:18px 16px;border:0;border-bottom:1px solid #e7ecf3;vertical-align:middle;font-size:13px;line-height:1.5;background:#fff}
+.workspace .projects-overview-table tbody tr:hover td{background:#f9fbfe}
+.workspace .projects-customer{display:flex;align-items:center;gap:12px;min-width:0}
+.workspace .projects-avatar{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:50%;font-size:17px;font-weight:700;letter-spacing:-.5px;color:#fff;background:#0873e4}
+.workspace .projects-avatar.tone-1{background:#078742}
+.workspace .projects-avatar.tone-2{background:#6435cc}
+.workspace .projects-avatar.tone-3{background:#167b6a}
+.workspace .projects-customer>div{min-width:0}
+.workspace .projects-customer-name{display:block;text-align:left;border:0;padding:0;background:transparent;color:#14263c;font-size:13px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}
+.workspace .projects-customer-name:hover{color:#0862b5}
+.workspace .projects-customer-name:disabled{opacity:1;cursor:default;color:#14263c}
+.workspace .projects-customer small{display:block;margin-top:3px;color:#52667f;font-size:12px;line-height:1.4}
+.workspace .projects-details-cell strong{color:#23374c;font-size:13px;font-weight:650}
+.workspace .projects-details-cell small{display:flex;align-items:center;gap:5px;color:#60748d;font-size:12px;margin-top:4px;overflow-wrap:anywhere}
+.workspace .projects-details-cell small svg{flex-shrink:0}
+.workspace .projects-status{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #f4d887;border-radius:999px;background:#fff0bf;color:#825000;font-size:11px;font-weight:650;line-height:1.5;max-width:100%;white-space:normal}
+.workspace .projects-status i{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#e5940b}
+.workspace .projects-status.tone-blue{background:#e0efff;border-color:#c4ddfa;color:#15529a}
+.workspace .projects-status.tone-blue i{background:#1478de}
+.workspace .projects-status.tone-purple{background:#efe3ff;border-color:#e0ccf6;color:#622ca0}
+.workspace .projects-status.tone-purple i{background:#883ed6}
+.workspace .projects-status.tone-green{background:#e5f6e5;border-color:#c6e9c7;color:#23652d}
+.workspace .projects-status.tone-green i{background:#39a44a}
+.workspace .projects-status.tone-red{background:#ffebe8;border-color:#f4cbc5;color:#9f2723}
+.workspace .projects-status.tone-red i{background:#cc463c}
+.workspace .projects-date-cell>span{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#3c506b;font-size:13px}
+.workspace .projects-date-cell svg{color:#6e84a2;flex-shrink:0}
+.workspace .projects-actions{display:flex;align-items:center;gap:10px}
+.workspace .projects-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #d0dff0;border-radius:10px;background:#f6f9fe;color:#174b7c;padding:9px 12px;font-size:13px;font-weight:650;line-height:1.4;white-space:nowrap}
+.workspace .projects-actions .projects-open{width:44px;padding:9px;flex-shrink:0}
+.workspace .projects-actions .projects-delete{background:#fff1f0;color:#b42328;border-color:#f1b8bb}
+.workspace .projects-actions .projects-delete:hover{background:#ffe3e0;color:#961c20;border-color:#e7989e}
+.workspace .projects-actions .projects-open:hover,.workspace .projects-refresh:hover{background:#e5effb;border-color:#9fbedf}
+.workspace .projects-overview button:disabled{cursor:wait;opacity:.6}
+.workspace .projects-overview :is(button,select):focus-visible{outline:3px solid #2677bd;outline-offset:2px}
+.workspace .projects-overview button:not(:disabled):active{filter:brightness(.91)}
+.workspace .projects-overview-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px 26px;color:#60728a;font-size:12px}
+.workspace .projects-overview-footer>span:last-child{display:flex;align-items:center;gap:6px}
+.workspace .projects-overview-empty{text-align:center;padding:50px 20px;color:#647b95}
+.workspace .projects-overview-empty>svg{margin:0 auto 14px;color:#4c77a8}
+.workspace .projects-overview-empty h2{font-size:18px;color:#243e5a;margin:0 0 8px}
+.workspace .projects-overview-empty p{font-size:13px;line-height:1.6;margin:0}
 @media(max-width:900px){
-  .workspace .project-records-theme .records-table tbody tr{background:#ffffff09;border-color:#f4f8ff}
-  .workspace .project-records-theme .records-table tbody tr:nth-child(even){background:#ffffff0e}
+ .workspace .projects-overview{border-radius:20px}
+ .workspace .projects-overview-heading{align-items:flex-start;flex-direction:column;padding:20px 16px 16px;gap:15px}
+ .workspace .projects-overview-title{gap:12px}
+ .workspace .projects-overview-emblem{flex-basis:46px;height:46px}
+ .workspace .projects-overview-emblem svg{width:23px;height:23px}
+ .workspace .projects-overview h1{font-size:22px;letter-spacing:-.4px}
+ .workspace .projects-overview-heading p{font-size:12px;margin-top:4px}
+ .workspace .projects-overview-heading-actions{width:100%;justify-content:flex-end;flex-wrap:wrap}
+ .workspace .projects-overview-toolbar{display:grid;grid-template-columns:minmax(0,1fr);padding:0 16px 18px;gap:10px}
+ .workspace .projects-search{max-width:none;min-width:0;width:100%;box-sizing:border-box}
+ .workspace .projects-search input,.workspace .projects-filters select{font-size:16px}
+ .workspace .projects-filters{display:flex;flex-wrap:wrap;gap:8px}
+ .workspace .projects-filters select{flex:1 1 130px;width:0;max-width:none}
+ .workspace .projects-filters select.projects-list-filter{flex-basis:100%;width:100%}
+ .workspace .projects-overview-table-wrap{overflow:visible;margin:0;padding:0 12px;background:#f4f7fb;border-top:1px solid #e1e9f2}
+ .workspace .projects-overview-table{display:block;min-width:0}
+ .workspace .projects-overview-table thead{display:none}
+ .workspace .projects-overview-table tbody{display:grid;gap:12px;padding:12px 0}
+ .workspace .projects-overview-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 10px;padding:16px 14px;border:1px solid #dce5ef;border-radius:16px;background:#fff;box-shadow:0 2px 7px #173a6104}
+ .workspace .projects-overview-table td{display:block;min-width:0;border:0;padding:0;background:transparent}
+ .workspace .projects-overview-table tbody tr:hover td{background:transparent}
+ .workspace .projects-overview-table .projects-customer-cell,.workspace .projects-overview-table .projects-details-cell,.workspace .projects-overview-table .projects-status-cell{grid-column:1/-1}
+ .workspace .projects-customer-name{font-size:14px;line-height:1.5}
+ .workspace .projects-customer small{font-size:13px}
+ .workspace .projects-details-cell{padding-left:55px!important}
+ .workspace .projects-details-cell strong{font-size:13px}
+ .workspace .projects-status{font-size:12px;max-width:100%;box-sizing:border-box}
+ .workspace .projects-date-cell,.workspace .projects-actions-cell{align-self:center;border-top:1px solid #edf1f6!important;padding-top:10px!important}
+ .workspace .projects-date-cell>span{font-size:12px;gap:6px;white-space:normal}
+ .workspace .projects-date-cell>span svg{width:14px}
+ .workspace .projects-actions{justify-content:flex-end;gap:7px}
+ .workspace .projects-actions button{font-size:12px;padding:8px 9px}
+ .workspace .projects-actions .projects-open{width:40px}
+ .workspace .projects-overview-footer{padding:15px 16px;font-size:11px}
+}
+@media(max-width:360px){
+ .workspace .projects-overview-table .projects-date-cell,.workspace .projects-overview-table .projects-actions-cell{grid-column:1/-1}
+ .workspace .projects-overview-table .projects-actions-cell{padding-top:0!important;border-top:0!important}
+ .workspace .projects-overview-heading-actions button{flex:1}
 }
