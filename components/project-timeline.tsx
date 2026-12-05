@@ -3,7 +3,8 @@ import {CrmContent} from '@/components/crm-language';
 
 
 import ProjectPaymentDetails from './project-payment-details';
-import { MATERIAL_ITEMS, isOffGrid, offGridPhase, applicablePhases, materialSelectionCount } from '@/lib/installation-workflow.mjs';
+import ProjectMaterialDetails from './project-material-details';
+import { isOffGrid, offGridPhase, applicablePhases } from '@/lib/installation-workflow.mjs';
 import DocumentPreviewLink from './document-preview-link';
 import ProjectHistory from './project-history';
 import { Fragment, useId, useState } from 'react';
@@ -28,6 +29,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const titleId = useId();
   const [documentType, setDocumentType] = useState(requiredDocuments[0] || 'Other');
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [materialsEditing, setMaterialsEditing] = useState(false);
   const steps = trackingSteps(project.data.tracking);
   const offGrid = isOffGrid(project.data);
   const admin = !readOnly && role === 'ADMIN';
@@ -41,8 +43,8 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const extra = { id: project.id, version: project.version };
   const draft = (id: string, saved = '') => notes[id] ?? saved;
   const input = (id: string, label: string, saved = '') => <CrmContent><input aria-label={label} placeholder={label} value={draft(id, saved)} disabled={saving || !live} onChange={event => setNotes(current => ({ ...current, [id]: event.target.value }))}/></CrmContent>;
-  function selector(label: string, status: string, editable: boolean, change: (value: string) => void, blocked = false, choices = statuses) {
-    return editable && live ? <CrmContent><select aria-label={`${label} status`} value={displayStatus(status)} disabled={saving || (!admin && blocked)} onChange={event => change(event.target.value)}>
+  function selector(label: string, status: string, editable: boolean, change: (value: string) => void, blocked = false, choices = statuses, editingDetails = false) {
+    return editable && live ? <CrmContent><select aria-label={`${label} status`} value={displayStatus(status)} disabled={saving || editingDetails || (!admin && blocked)} onChange={event => change(event.target.value)}>
       {![...choices, 'Approved'].includes(displayStatus(status)) && <option value={displayStatus(status)}>{status}</option>}
       {choices.map(value => <option key={value} value={value}>{value}</option>)}
     </select></CrmContent> : <CrmContent><span className="project-step-status">{displayStatus(status)}</span></CrmContent>;
@@ -92,11 +94,8 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     !admin && !subsidyUnlocked && technical && live ? 'Complete the previous installation phases first.' : subsidy.updatedBy ? `Updated by ${subsidy.updatedBy}` : undefined);
   const dispatch = project.data.materialDispatch || {status:'Pending',items:{}};
   const dispatchRow = row('material-dispatch','Material Dispatch',dispatch.status,
-    selector('Material Dispatch',dispatch.status,technical,status=>{void onUpdate?.('project.materials',{...extra,status},`Material Dispatch: ${status}`);}),
-    <CrmContent><div className="project-material-checklist">{MATERIAL_ITEMS.map((item:{id:string;label:string})=>{
-      const checked=dispatch.items?.[item.id]===true;
-      return technical&&live?<label className="project-material-item" key={item.id}><input type="checkbox" aria-label={item.label} checked={checked} disabled={saving} onChange={event=>{void onUpdate?.('project.materials',{...extra,itemId:item.id,checked:event.target.checked},`${item.label}: ${event.target.checked?'selected':'unselected'}`);}}/><span>{item.label}</span></label>:<div className="project-material-item" key={item.id}><span className={`project-material-mark ${checked?'is-checked':''}`} aria-label={`${item.label}: ${checked?'selected':'unselected'}`}>{checked&&<Check size={16}/>}</span><span>{item.label}</span></div>;
-    })}</div></CrmContent>,`${materialSelectionCount(dispatch)} of ${MATERIAL_ITEMS.length} items selected. Tick the materials included in this dispatch.`);
+    selector('Material Dispatch',dispatch.status,technical,status=>{void onUpdate?.('project.materials',{...extra,status},`Material Dispatch: ${status}`);},false,statuses,materialsEditing),
+    <ProjectMaterialDetails key={`${project.id}-${dispatch.changeId||'initial'}`} project={project} editable={technical&&live} saving={saving} onUpdate={onUpdate} onEditingChange={setMaterialsEditing}/>);
   const phases = project.data.phases.map((phase: Row, index: number) => {
     if (phase.name === 'Quality inspection') return null;
     const handover = phase.name === 'Customer handover';
@@ -115,6 +114,6 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     {!readOnly && <div className="project-timeline-feedback" role={error ? 'alert' : 'status'}>{error || (saving ? 'Saving…' : 'Pending → Processing → Completed')}</div>}
     <ol>{steps.slice(0, 3).map(milestone)}{documents}{milestone(steps[3], 3)}{approvals}{phases}</ol>
     <ProjectHistory project={project} records={projectRecords}/>
-    {manage && live && project.status !== 'Completed' && <button className="button button-secondary" disabled={saving} onClick={() => { void onUpdate?.('project.update', { ...extra, status: 'Completed' }, 'Project completed'); }}>Complete project</button>}
+    {manage && live && project.status !== 'Completed' && <button className="button button-secondary" disabled={saving||materialsEditing} onClick={() => { void onUpdate?.('project.update', { ...extra, status: 'Completed' }, 'Project completed'); }}>Complete project</button>}
   </section></CrmContent>;
 }

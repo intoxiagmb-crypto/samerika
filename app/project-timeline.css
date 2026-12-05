@@ -18,6 +18,14 @@
 .project-material-item{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 11px;border:1px solid var(--ui-edge, #d3deed);border-radius:8px;background:var(--ui-paper, #fff);font-size:12px;overflow-wrap:anywhere}
 .project-timeline .project-material-item input[type=checkbox]{flex:0 0 21px;width:21px;height:21px;min-height:21px;padding:0;margin:0;accent-color:#166534;cursor:pointer}
 .project-material-mark{display:grid;place-items:center;flex:0 0 21px;height:21px;border:1px solid var(--ui-edge, #94a3b8);border-radius:4px;color:var(--ui-green-ink, #166534)}.project-material-mark.is-checked{background:var(--ui-green-soft, #eaf5ec);border-color:#166534}
+.project-material-form{margin-top:8px}
+.project-material-count{font-size:12px;line-height:1.6;color:var(--ui-muted,#62748d)}
+.project-material-lock{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:12px}
+.project-material-lock>span{display:flex;align-items:center;gap:6px;color:var(--ui-green-ink,#206248);font-size:12px;font-weight:600}
+.project-material-actions{display:flex;align-items:stretch;gap:9px;margin-top:12px}
+.project-timeline .project-material-form .button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid var(--ui-edge,#cbdcf0);border-radius:8px;background:var(--ui-soft,#f0f5fc);color:var(--ui-blue-ink,#254f83);font-size:12px;line-height:1.4;white-space:normal;box-shadow:none}
+.project-material-actions button[type=submit]{flex:1;min-width:0}
+.project-material-form [role=alert]{color:var(--ui-red-ink,#a32e25);font-size:12px;margin-top:10px}
 /* Compact payment rows: each receipt amount stays beside its date on mobile too. */
 .project-payment-form,.project-payment-summary{margin:12px 0;padding:12px;border:1px solid var(--ui-edge, #d9e3ef);border-radius:12px;background:var(--ui-paper, #f8fafc)}
 .project-payment-grid,.project-payment-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end}
