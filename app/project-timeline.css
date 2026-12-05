@@ -31,6 +31,15 @@
 .project-payment-balance output{font-size:15px;font-weight:650;color:var(--ui-green-ink, #206248);overflow-wrap:anywhere;text-align:right}
 .project-timeline .project-payment-form .project-payment-save{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--ui-edge, #cbdcf0);border-radius:8px;background:var(--ui-soft, #f0f5fc);color:var(--ui-blue-ink, #254f83);font-size:12px;line-height:1.4;font-weight:600;box-shadow:none}
 .project-payment-save svg{flex-shrink:0}
+.project-payment-lock{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--ui-edge,#d9e3ef)}
+.project-payment-lock>span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ui-green-ink,#206248)}
+.project-timeline .project-payment-form :is(.project-payment-edit,.project-payment-cancel){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border:1px solid var(--ui-edge,#cbdcf0);border-radius:8px;background:var(--ui-soft,#f0f5fc);color:var(--ui-blue-ink,#254f83);font-size:12px;line-height:1.4;font-weight:600;white-space:normal;box-shadow:none}
+.project-payment-actions{display:flex;align-items:stretch;gap:9px}
+.project-payment-actions .project-payment-cancel{flex:0 0 auto}
+.project-timeline .project-payment-actions .project-payment-save{flex:1;min-width:0;width:auto;white-space:normal}
+.project-timeline .project-payment-grid input[readonly]{background:var(--ui-soft,#eef3f9);color:var(--ui-blue-ink,#244b76);border-color:var(--ui-edge,#d5dfeb);opacity:1;cursor:default}
+.project-payment-grid input[readonly]::-webkit-inner-spin-button,.project-payment-grid input[readonly]::-webkit-calendar-picker-indicator{display:none}
+.project-payment-form[data-editing=false] .project-payment-balance{margin-bottom:0}
 .project-timeline .project-payment-form .project-payment-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:12px 0 0;padding:8px 12px;border:1px dashed var(--ui-edge, #b9cde5);border-radius:8px;background:var(--ui-soft, #edf4fc);color:var(--ui-blue-ink, #254f83);font-size:12px;font-weight:600;box-shadow:none}
 .project-payment-add svg{flex-shrink:0}
 .project-payment-add:focus-visible{outline:2px solid #397bc3;outline-offset:2px}
