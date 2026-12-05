@@ -32,6 +32,8 @@ try{
    await checkSections(system);
    assert.equal(await page.$$eval('.project-material-checklist input:checked',elements=>elements.length),0);
    async function mutate(actionName,trigger){
+    // Stay within the real mutation rate limit while exercising many consecutive edits.
+    await new Promise(resolve=>setTimeout(resolve,1100));
     const response=page.waitForResponse(response=>{if(!response.url().endsWith('/api/business')||response.request().method()!=='POST')return false;return JSON.parse(response.request().postData()||'{}').action===actionName;});
     await trigger();const saved=await response;assert.equal(saved.status(),200,await saved.text());
     await page.waitForFunction(()=>document.querySelector('.project-timeline')?.getAttribute('aria-busy')==='false');
@@ -54,6 +56,8 @@ try{
    await mutate('project.approval',()=>page.select('select[aria-label="Bank approval status"]','Cash'));
    await page.waitForSelector('input[aria-label="Cash amount (₹)"]');
    await mutate('project.approval',()=>page.select('select[aria-label="Bank approval status"]','Processing'));
+   // Reproduce the reported Cash -> Completed error with an empty reference.
+   for(const status of ['Cash','Completed','Pending','Processing'])await mutate('project.approval',()=>page.select('select[aria-label="Bank approval status"]',status));
    await open();
    assert.equal(await page.$eval('input[aria-label="Pipe"]',element=>element.checked),true);
    assert.equal(await page.$eval('input[aria-label="Solar Panel"]',element=>element.checked),false);
@@ -76,12 +80,30 @@ try{
     const current=await snapshot();assert.equal(current.leads.find(lead=>lead.id===leadId).data.system,selectedSystem);assert.equal(current.projects.find(project=>project.id===projectId).data.system,selectedSystem);
     await open();await checkSections(selectedSystem);
    }
+   // Complete a fresh project without approval prerequisites, then correct old rows.
+   await mutate('project.update',()=>page.evaluate(()=>Array.from(document.querySelectorAll('.project-timeline button')).find(button=>button.textContent==='Complete project').click()));
+   await open();
+   for(const [actionName,label,status] of [
+    ['project.tracking','Order Confirmation','Completed'],['project.tracking','Site Survey','Processing'],
+    ['project.update','Customer handover','Completed'],['project.update','Site preparation','Completed'],['project.update','Site preparation','Pending'],
+    ['project.update','Subsidy','Processing'],
+    ['project.documentation','Documentation','Completed'],['project.documentation','Documentation','Pending'],['project.documentation','Documentation','Processing'],
+    ['project.approval','Bank approval','Cash'],['project.approval','Bank approval','Completed'],
+    ['project.materials','Material Dispatch','Pending'],['project.materials','Material Dispatch','Completed'],
+   ])await mutate(actionName,()=>page.select(`select[aria-label="${label} status"]`,status));
+   await open();
+   const corrected=(await snapshot()).projects.find(project=>project.id===projectId);
+   assert.equal(corrected.status,'Completed');assert.equal(corrected.data.documentation.status,'Processing');
+   assert.equal(corrected.data.phases[0].status,'Pending');assert.equal(corrected.data.handover,true);
+   assert.equal(await page.$eval('select[aria-label="Bank approval status"]',element=>element.value),'Completed');
+   assert.equal(await page.$eval('select[aria-label="Site Survey status"]',element=>element.value),'Processing');
+   assert.equal(await page.$$eval('.project-timeline select:disabled',elements=>elements.length),0);
    await page.goto(`${origin}/portal?view=tracking&project=${projectId}`,{waitUntil:'networkidle0'});await page.waitForSelector('.tracking-shared-timeline .project-material-checklist');
    assert.equal(await page.$$eval('.tracking-shared-timeline input,.tracking-shared-timeline select',elements=>elements.length),0);
    assert.ok(await page.$('.project-material-mark[aria-label="Pipe: selected"]'));
    assert.match(await page.$eval('.project-payment-summary',element=>element.textContent),/70,000/);
    assert.deepEqual(errors,[]);
-   console.log(`${mobile?'Android layout 390px':'Website 1365px'} ${system}: material tick/untick, receipts, balance, Cash/Finance, profile system switching, reload and read-only tracking passed.`);
+   console.log(`${mobile?'Android layout 390px':'Website 1365px'} ${system}: material tick/untick, receipts, balance, Cash/Finance, profile system switching, admin corrections on completed projects without references, reload and read-only tracking passed.`);
   }finally{
    if(projectId){const saved=await snapshot();await action('project.delete',{id:projectId,version:saved.projects.find(project=>project.id===projectId).version});}
    if(leadId){const saved=await snapshot();await action('lead.delete',{id:leadId,version:saved.leads.find(lead=>lead.id===leadId).version});}

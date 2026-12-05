@@ -39,6 +39,22 @@ const project = {
 };
 const shared = { records: [], requiredDocuments: ['Electricity bill'] };
 
+test('admin timeline controls stay enabled for old and completed projects without approval prompts',()=>{
+ for(const status of ['Survey','Completed']){
+  const html=renderToStaticMarkup(React.createElement(Timeline,{...shared,project:{...project,status},role:'ADMIN'}));
+  const selectors=html.match(/<select aria-label="[^"]+ status"[^>]*>/g)||[];
+  assert.equal(selectors.length,15);assert.ok(selectors.every(select=>!select.includes('disabled')));
+  assert.doesNotMatch(html,/required to complete|Complete earlier tracking steps|Complete the previous installation/);
+  assert.match(html,/Bank approval reference \(optional\)/);
+  assert.match(html,/Customer acknowledgement \(optional\)/);
+  if(status==='Completed')assert.doesNotMatch(html,/>Complete project</);
+ }
+ const completed=renderToStaticMarkup(React.createElement(Timeline,{...shared,project:{...project,status:'Completed'},role:'MANAGER'}));
+ assert.doesNotMatch(completed,/<select aria-label="[^"]+ status"/);
+ const readonly=renderToStaticMarkup(React.createElement(Timeline,{...shared,project,role:'ADMIN',readOnly:true}));
+ assert.doesNotMatch(readonly,/<select|<input/);
+});
+
 test('application tracking displays project status without mutation controls for every role', () => {
   for (const role of ROLES) {
     const html = renderToStaticMarkup(React.createElement(Tracker, {

@@ -6,6 +6,17 @@ const actor = { id: 'sales-1', name: 'Sales staff', role: 'SALES' };
 const update = (current, input) => updateApplicationTracking(current, input, actor, clock);
 const complete = (current, stepId, eventDate = '2026-11-20') => update(current, { stepId, status: 'Completed', eventDate, reference: 'ACK-123' });
 
+test('admin corrects earlier and future stages without reference or sequence gates while retaining history',()=>{
+ const admin={id:'admin-1',name:'Admin',role:'ADMIN'};
+ let saved=updateApplicationTracking({}, {stepId:'registration',status:'Completed',eventDate:'2026-11-20'},admin,clock);
+ for(const status of ['Completed','Pending','In Progress'])saved=updateApplicationTracking(saved,{stepId:'site_survey',status,eventDate:'2026-11-22'},admin,clock);
+ assert.equal(saved.steps.registration.status,'Completed');
+ assert.deepEqual(saved.steps.site_survey.history.map(entry=>entry.status),['Completed','Pending','In Progress']);
+ assert.equal(saved.steps.site_survey.updatedByRole,'ADMIN');
+ assert.throws(()=>updateApplicationTracking(saved,{stepId:'site_survey',status:'Completed',eventDate:'2099-01-01'},admin,clock),/future/);
+ assert.throws(()=>updateApplicationTracking(saved,{stepId:'registration',status:'Completed',eventDate:'2026-11-22'},admin,clock,true,'Off-grid'),/not applicable/);
+});
+
 test('nine-step workflow completes in order and cannot reopen an earlier completed stage', () => {
   assert.deepEqual(APPLICATION_STEPS.map(s => s.label), ['Site Survey', 'Quotation', 'Order Confirmation', 'Customer Registration', 'Installation', 'DCR Registration', 'Net Metering', 'Subsidy Application', 'Subsidy Received']);
   assert.ok(trackingSteps().every(step => step.status === 'Pending' && !step.eventDate));

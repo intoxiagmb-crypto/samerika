@@ -12,6 +12,59 @@ after(()=>{for(const client of clients)client.close();});
 async function database(){const client=createClient({url:':memory:'});clients.push(client);await migrate(client);return adaptDatabase(client);}
 async function setup(){const db=await database(),s=new Business(db);const users={};for(const role of ['ADMIN','PARTNER','SALES','CUSTOMER','MANAGER','TECHNICAL','VERIFIER','FINANCE']){const identity={userId:role.toLowerCase(),email:`${role.toLowerCase()}@example.test`,displayName:role};let u=await s.user(identity,role==='PARTNER'?'PARTNER':undefined);if(role!=='ADMIN'){if(role==='PARTNER'){const kyc=await s.upload(u,{projectId:'',documentType:'Partner KYC',name:'business.pdf',mime:'application/pdf',size:100,key:'kyc-test'});await s.act(users.ADMIN,'record.update',{id:kyc,status:'Verified',note:'Business verified'});}await s.act(users.ADMIN,'user.update',{id:u.id,role,status:'Active'});u=await s.user(identity);}users[role]=u;}await s.act(users.ADMIN,'settings',{...DEFAULT_SETTINGS,state:'Rajasthan',quotationTerms:'Company-approved terms'});return {db,s,u:users};}
 const lead={name:'Test Customer',email:'customer@example.test',mobile:'9876543210',address:'12 Test Lane',city:'Jaipur',state:'Rajasthan',pin:'302001',capacity:3,system:'On-grid',property:'Residential',finance:'Finance',remarks:'Test installation'};
+
+test('admin directly edits every timeline status on active and completed projects with history and version checks',async()=>{
+ const {s,u}=await setup();const {leadId,projectId}=await createProject(s,u);
+ const get=()=>s.one('SELECT * FROM projects WHERE id=?',projectId);
+ const update=async(action,values)=>{const p=await get();return s.act(u.ADMIN,action,{id:projectId,version:p.version,...values});};
+ const {documentationStatus}=await import('../lib/documentation.mjs');
+ for(const lifecycle of ['active','completed']){
+  // Each lifecycle represents a separate editing session, not a rate-limit test.
+  await s.run('DELETE FROM request_limits WHERE key=?',u.ADMIN.id);
+  if(lifecycle==='completed')await update('project.update',{status:'Completed'});
+  const completedAt=(await get()).data.completedAt;
+  for(const status of ['Cash','Approved','Submitted','Processing','Approved']){
+   const id=await update('project.approval',{name:'Bank approval',status});
+   const record=await s.one('SELECT * FROM records WHERE id=?',id);
+   assert.equal(record.status,status);assert.equal(record.data.reference,'');
+   assert.equal(record.data.history.at(-1).by,u.ADMIN.id);
+   assert.equal((await s.one('SELECT * FROM leads WHERE id=?',leadId)).data.finance,status==='Cash'?'Cash':'Finance');
+  }
+  for(const status of ['Completed','Pending','Processing','Completed']){
+   // Later stages may already be complete; admin can correct any earlier row.
+   await update('project.tracking',{stepId:'registration',status:'Completed',quick:true});
+   await update('project.tracking',{stepId:'site_survey',status:status==='Processing'?'In Progress':status,quick:true});
+   await update('project.documentation',{status,documents:[]});
+   assert.equal(documentationStatus([undefined],(await get()).data.documentation),status);
+   await update('project.update',{phase:PHASES.indexOf('Customer handover'),phaseStatus:'Completed'});
+   await update('project.update',{phase:0,phaseStatus:status});
+   await update('project.update',{subsidyStatus:status});
+   await update('project.materials',{status});
+   const p=await get();
+   assert.equal(p.data.phases[0].status,status);assert.equal(p.data.subsidy.status,status);assert.equal(p.data.materialDispatch.status,status);
+   assert.equal(p.data.phases[0].history.at(-1).by,u.ADMIN.id);
+   if(lifecycle==='completed'){assert.equal(p.status,'Completed');assert.equal(p.data.completedAt,completedAt);}
+  }
+ }
+ const p=await get();assert.equal(p.data.phases[0].history.length,8);assert.equal(p.data.documentation.history.length,8);
+ for(const [action,values] of [['project.update',{phase:0,phaseStatus:'Pending'}],['project.tracking',{stepId:'site_survey',status:'Pending',quick:true}],['project.documentation',{status:'Pending',documents:[]}],['project.approval',{name:'Bank approval',status:'Cash'}],['project.materials',{status:'Pending'}]]){
+  await assert.rejects(s.act(u.ADMIN,action,{id:projectId,version:p.version-1,...values}),e=>e.status===409);
+  if(action!=='project.tracking')await assert.rejects(s.act(action==='project.documentation'?u.VERIFIER:u.MANAGER,action,{id:projectId,version:p.version,...values,role:'ADMIN',manual:true}),/read-only/);
+ }
+ assert.equal((await s.all("SELECT * FROM records WHERE project_id=? AND kind IN ('document','payment','payout')",projectId)).length,0);
+ assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='project.documentation'",projectId)).length,8);
+});
+
+test('admin documentation override is explicit and a verifier cannot forge or retain it',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const get=()=>s.one('SELECT * FROM projects WHERE id=?',projectId);
+ let p=await get();await s.act(u.ADMIN,'project.documentation',{id:projectId,version:p.version,status:'Completed',documents:[]});
+ p=await get();assert.equal(p.data.documentation.manual,true);
+ await assert.rejects(s.act(u.VERIFIER,'project.documentation',{id:projectId,version:p.version,status:'Completed',documents:[],manual:true,role:'ADMIN'}),/Upload all required/);
+ await s.act(u.VERIFIER,'project.documentation',{id:projectId,version:p.version,status:'Pending',documents:[],manual:true});
+ p=await get();assert.equal(p.data.documentation.manual,false);assert.equal(p.data.documentation.status,'Pending');
+ await assert.rejects(s.act(u.MANAGER,'project.approval',{id:projectId,version:p.version,name:'Bank approval',status:'Approved',role:'ADMIN'}),/approval reference/);
+});
 async function createProject(s,u){const leadId=await s.act(u.PARTNER,'lead.create',lead);await s.act(u.ADMIN,'lead.update',{id:leadId,status:'Assigned',assignedTo:u.SALES.id});await s.act(u.SALES,'lead.update',{id:leadId,status:'Contacted',note:'Confirmed interest',followUp:'2099-01-01'});const projectId=await s.act(u.SALES,'project.create',{leadId});await s.act(u.ADMIN,'project.update',{id:projectId,assignment:{managerId:u.MANAGER.id,technicianId:u.TECHNICAL.id,verifierId:u.VERIFIER.id}});return {leadId,projectId};}
 async function completeProject(s,u,projectId){
  const survey=await s.act(u.TECHNICAL,'survey.create',{projectId,date:'2026-11-13',roofType:'RCC',area:400,shading:'No significant shading',feasibility:'Feasible',notes:'Survey complete'});await s.act(u.MANAGER,'record.update',{id:survey,status:'Approved',note:'Approved design'});
@@ -27,7 +80,7 @@ test('full role-separated lifecycle: referral → installation → verified payo
 test('duplicate email and mobile cannot silently change ownership',async()=>{const {s,u}=await setup();const first=await s.act(u.PARTNER,'lead.create',lead);await assert.rejects(s.act(u.ADMIN,'lead.create',{...lead,name:'Another name'}),/already exists/);await assert.rejects(s.act(u.ADMIN,'lead.create',{...lead,mobile:'9876543211'}),/already exists/);const stored=await s.one('SELECT * FROM leads WHERE id=?',first);assert.equal(stored.partner_id,u.PARTNER.id);assert.equal(stored.name,lead.name);});
 test('pending partners cannot submit leads or escalate their own role',async()=>{const {s,u}=await setup();let p=await s.user({userId:'pending',email:'pending@example.test',displayName:'Pending'},'PARTNER');assert.equal(p.status,'Pending');await assert.rejects(s.act(p,'lead.create',lead),/permission/);await s.act(p,'profile',{name:'Pending',role:'ADMIN',company:'Test',mobile:'9999999999',city:'Jaipur',address:'Test'});p=await s.one('SELECT * FROM users WHERE id=?',p.id);assert.equal(p.role,'PARTNER');assert.equal(p.status,'Pending');await assert.rejects(s.act(p,'user.update',{id:p.id,role:'ADMIN',status:'Active'}),/permission/);});
 test('object-level authorization blocks another customer and partner',async()=>{const {s,u}=await setup();const {projectId}=await createProject(s,u);const other=await s.user({userId:'other',email:'other@example.test',displayName:'Other'});assert.equal((await s.snapshot(other)).projects.length,0);await assert.rejects(s.access(other,projectId),/not assigned/);await assert.rejects(s.act(u.PARTNER,'project.update',{id:projectId,status:'Completed'}),/permission/);await assert.rejects(s.act(u.CUSTOMER,'settings',{...DEFAULT_SETTINGS}),/permission/);});
-test('completion gates reject missing records and unapproved incentives',async()=>{const {s,u}=await setup();const {projectId}=await createProject(s,u);await assert.rejects(s.act(u.ADMIN,'project.update',{id:projectId,status:'Completed'}),/survey/);await assert.rejects(s.act(u.ADMIN,'incentive.create',{projectId}),/Complete the project/);await assert.rejects(s.act(u.FINANCE,'payout.create',{incentiveId:'missing'}),/approved incentives/);await assert.rejects(s.act(u.TECHNICAL,'project.update',{id:projectId,phase:3,evidence:'Skipped phases'}),/previous installation phase/);});
+test('manager completion gates reject missing records and unapproved incentives',async()=>{const {s,u}=await setup();const {projectId}=await createProject(s,u);await assert.rejects(s.act(u.MANAGER,'project.update',{id:projectId,status:'Completed'}),/survey/);await assert.rejects(s.act(u.ADMIN,'incentive.create',{projectId}),/Complete the project/);await assert.rejects(s.act(u.FINANCE,'payout.create',{incentiveId:'missing'}),/approved incentives/);await assert.rejects(s.act(u.TECHNICAL,'project.update',{id:projectId,phase:3,evidence:'Skipped phases'}),/previous installation phase/);});
 test('removed quality checks no longer block completion while document verification remains required',async()=>{const {s,u}=await setup();const {projectId}=await createProject(s,u);await completeProject(s,u,projectId);
  const p=await s.one('SELECT * FROM projects WHERE id=?',projectId);await s.run('UPDATE projects SET status=?,data=? WHERE id=?','Installation',JSON.stringify({...p.data,quality:'Failed'}),projectId);
  const doc=await s.one("SELECT * FROM records WHERE kind='document' AND project_id=?",projectId);await s.act(u.VERIFIER,'record.update',{id:doc.id,status:'Rejected',note:'Unreadable document'});await assert.rejects(s.act(u.MANAGER,'project.update',{id:projectId,status:'Completed'}),/Verify the required document/);
@@ -165,7 +218,7 @@ test('application tracking persists staff updates, protects roles and rejects st
  assert.equal(p.data.tracking.steps.quotation.history.length,2);
  assert.equal(p.data.tracking.steps.quotation.history[0].status,'In Progress');
  assert.equal((await s.snapshot(u.PARTNER)).projects.find(row=>row.id===projectId).data.tracking.steps.quotation.note,'Customer requested revised pricing');
- await assert.rejects(s.act(u.ADMIN,'project.tracking',{id:projectId,version:p.version,stepId:'order_confirmation',status:'Completed',eventDate:'2026-01-04',note:'Cannot skip hold'}),/earlier tracking stages/);
+ await assert.rejects(s.act(u.MANAGER,'project.tracking',{id:projectId,version:p.version,stepId:'order_confirmation',status:'Completed',eventDate:'2026-01-04',note:'Cannot skip hold',role:'ADMIN'}),/earlier tracking stages/);
  await s.run("UPDATE projects SET status='Completed' WHERE id=?",projectId);
  await s.act(u.ADMIN,'project.tracking',{id:projectId,version:p.version,applicationNumber:'APP-TEST-CORRECTED'});
  p=await s.one('SELECT * FROM projects WHERE id=?',projectId);assert.equal(p.status,'Completed');

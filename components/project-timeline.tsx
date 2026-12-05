@@ -28,7 +28,8 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const [notes, setNotes] = useState<Record<string, string>>({});
   const steps = trackingSteps(project.data.tracking);
   const offGrid = isOffGrid(project.data);
-  const live = !['Completed', 'Cancelled'].includes(project.status);
+  const admin = !readOnly && role === 'ADMIN';
+  const live = project.status !== 'Cancelled' && (admin || project.status !== 'Completed');
   const manage = !readOnly && ['ADMIN', 'MANAGER'].includes(role);
   const tracking = !readOnly && ['ADMIN', 'MANAGER', 'SALES'].includes(role);
   const technical = !readOnly && ['ADMIN', 'MANAGER', 'TECHNICAL'].includes(role);
@@ -39,7 +40,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const draft = (id: string, saved = '') => notes[id] ?? saved;
   const input = (id: string, label: string, saved = '') => <input aria-label={label} placeholder={label} value={draft(id, saved)} disabled={saving || !live} onChange={event => setNotes(current => ({ ...current, [id]: event.target.value }))}/>;
   function selector(label: string, status: string, editable: boolean, change: (value: string) => void, blocked = false, choices = statuses) {
-    return editable && live ? <select aria-label={`${label} status`} value={displayStatus(status)} disabled={saving || blocked} onChange={event => change(event.target.value)}>
+    return editable && live ? <select aria-label={`${label} status`} value={displayStatus(status)} disabled={saving || (!admin && blocked)} onChange={event => change(event.target.value)}>
       {![...choices, 'Approved'].includes(displayStatus(status)) && <option value={displayStatus(status)}>{status}</option>}
       {choices.map(value => <option key={value} value={value}>{value}</option>)}
     </select> : <span className="project-step-status">{displayStatus(status)}</span>;
@@ -60,7 +61,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     return row(step.id, step.label, step.status,
       selector(step.label, step.status, tracking, status => { void onUpdate?.('project.tracking', { ...extra, quick: true, stepId: step.id, status: status === 'Processing' ? 'In Progress' : status, note: draft(step.id, step.note || ''), reference: step.reference || '' }, `${step.label}: ${status}`); }, !unlocked),
       tracking && live && <details className="project-step-notes"><summary>Notes / reference</summary>{input(step.id, `${step.label} note`, step.note || '')}{step.reference && <small>{step.reference}</small>}</details>,
-      !unlocked && tracking && live ? 'Complete earlier tracking steps first.' : step.updatedBy ? `Updated by ${step.updatedBy} · ${step.eventDate}` : undefined);
+      !admin && !unlocked && tracking && live ? 'Complete earlier tracking steps first.' : step.updatedBy ? `Updated by ${step.updatedBy} · ${step.eventDate}` : undefined);
   }
   const requiredUploads = requiredProjectDocuments(requiredDocuments, projectRecords);
   const documentation = documentationStatus(requiredUploads, project.data.documentation);
@@ -78,7 +79,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     const status = cash ? 'Cash' : !approval || approval.status === 'Submitted' ? 'Pending' : approval.status === 'Approved' ? 'Completed' : approval.status;
     return row(`approval-${name}`, name, status,
       selector(name, status, manage, value => { void onUpdate?.('project.approval', { ...extra, name, status: value === 'Completed' ? 'Approved' : value === 'Pending' ? 'Submitted' : value === 'Cash' ? 'Cash' : 'Processing', reference: draft(`approval-${name}`, approval?.data.reference || '') }, `${name}: ${value}`); }, false, name === 'Bank approval' ? [...statuses, 'Cash'] : statuses),
-      <>{cash ? <small>Cash payment · bank approval is not required.</small> : manage && live ? input(`approval-${name}`, `${name} reference (required to complete)`, approval?.data.reference || '') : approval?.data.reference && <small>{approval.data.reference}</small>}{name==='Bank approval'&&<ProjectPaymentDetails key={`${project.id}-${project.data.paymentSchedule?.changeId||'initial'}`} project={project} editable={!readOnly&&project.status!=='Cancelled'&&['ADMIN','MANAGER','FINANCE'].includes(role)} saving={saving} onUpdate={onUpdate}/>}</>);
+      <>{cash ? <small>Cash payment · bank approval is not required.</small> : manage && live ? input(`approval-${name}`, `${name} reference (${admin ? 'optional' : 'required to complete'})`, approval?.data.reference || '') : approval?.data.reference && <small>{approval.data.reference}</small>}{name==='Bank approval'&&<ProjectPaymentDetails key={`${project.id}-${project.data.paymentSchedule?.changeId||'initial'}`} project={project} editable={!readOnly&&project.status!=='Cancelled'&&['ADMIN','MANAGER','FINANCE'].includes(role)} saving={saving} onUpdate={onUpdate}/>}</>);
   });
   const subsidy = project.data.subsidy || { status: 'Pending' };
   const handoverIndex = project.data.phases.findIndex((phase: Row) => phase.name === 'Customer handover');
@@ -86,7 +87,7 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
   const subsidyRow = offGrid ? null : row('subsidy', 'Subsidy', subsidy.status,
     selector('Subsidy', subsidy.status, technical, status => { void onUpdate?.('project.update', { ...extra, subsidyStatus: status, subsidyNote: draft('subsidy', subsidy.note || '') }, `Subsidy: ${status}`); }, !subsidyUnlocked),
     technical && live && <details className="project-step-notes"><summary>Notes / reference (optional)</summary>{input('subsidy', 'Subsidy note / reference', subsidy.note || '')}</details>,
-    !subsidyUnlocked && technical && live ? 'Complete the previous installation phases first.' : subsidy.updatedBy ? `Updated by ${subsidy.updatedBy}` : undefined);
+    !admin && !subsidyUnlocked && technical && live ? 'Complete the previous installation phases first.' : subsidy.updatedBy ? `Updated by ${subsidy.updatedBy}` : undefined);
   const dispatch = project.data.materialDispatch || {status:'Pending',items:{}};
   const dispatchRow = row('material-dispatch','Material Dispatch',dispatch.status,
     selector('Material Dispatch',dispatch.status,technical,status=>{void onUpdate?.('project.materials',{...extra,status},`Material Dispatch: ${status}`);}),
@@ -103,8 +104,8 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     const editable = handover ? manage : technical;
     const phaseRow = row(`phase-${index}`, name, phase.status,
       selector(name, phase.status, editable, status => { void onUpdate?.('project.update', { ...extra, phase: index, phaseStatus: status, evidence: draft(`phase-${index}`, phase.evidence || '') }, `${name}: ${status}`); }, !unlocked),
-      editable && live && (handover ? input(`phase-${index}`, 'Customer acknowledgement (required to complete)', phase.evidence || '') : <details className="project-step-notes"><summary>Notes / evidence (optional)</summary>{input(`phase-${index}`, `${name} evidence`, phase.evidence || '')}</details>),
-      !unlocked && editable && live ? 'Complete the previous installation phase first.' : phase.updatedBy ? `Updated by ${phase.updatedBy}` : undefined);
+      editable && live && (handover ? input(`phase-${index}`, `Customer acknowledgement (${admin ? 'optional' : 'required to complete'})`, phase.evidence || '') : <details className="project-step-notes"><summary>Notes / evidence (optional)</summary>{input(`phase-${index}`, `${name} evidence`, phase.evidence || '')}</details>),
+      !admin && !unlocked && editable && live ? 'Complete the previous installation phase first.' : phase.updatedBy ? `Updated by ${phase.updatedBy}` : undefined);
     return <Fragment key={`phase-${index}`}>{handover&&subsidyRow}{phaseRow}{phase.name==='Site preparation'&&dispatchRow}</Fragment>;
   });
   return <section className="project-timeline" aria-labelledby={titleId} aria-busy={saving}>
@@ -112,6 +113,6 @@ export default function ProjectTimeline({ project, records, requiredDocuments, r
     {!readOnly && <div className="project-timeline-feedback" role={error ? 'alert' : 'status'}>{error || (saving ? 'Saving…' : 'Pending → Processing → Completed')}</div>}
     <ol>{steps.slice(0, 3).map(milestone)}{documents}{milestone(steps[3], 3)}{approvals}{phases}</ol>
     <ProjectHistory project={project} records={projectRecords}/>
-    {manage && live && <button className="button button-secondary" disabled={saving} onClick={() => { void onUpdate?.('project.update', { ...extra, status: 'Completed' }, 'Project completed'); }}>Complete project</button>}
+    {manage && live && project.status !== 'Completed' && <button className="button button-secondary" disabled={saving} onClick={() => { void onUpdate?.('project.update', { ...extra, status: 'Completed' }, 'Project completed'); }}>Complete project</button>}
   </section>;
 }
