@@ -1654,3 +1654,43 @@ test('system type profile changes are atomic during a concurrent customer edit',
  assert.ok(raced);assert.deepEqual(await s.one('SELECT * FROM projects WHERE id=?',projectId),project);
  assert.equal((await s.all("SELECT * FROM audit WHERE entity_id=? AND action='lead.profile'",leadId)).length,0);
 });
+
+test('customer names accompany project approvals, timeline and completion notifications without expanding access',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ await s.run('DELETE FROM notifications');
+ const get=()=>s.one('SELECT * FROM projects WHERE id=?',projectId);
+ let p=await get();await s.act(u.ADMIN,'project.approval',{id:projectId,version:p.version,name:'Bank approval',status:'Approved'});
+ const approvalMessages=await s.all('SELECT * FROM notifications WHERE entity_id=?',projectId);
+ assert.ok(approvalMessages.length);assert.ok(approvalMessages.every(row=>row.message===`Customer: ${lead.name}\nBank approval: Approved`));
+ assert.ok(approvalMessages.some(row=>row.user_id===u.MANAGER.id));assert.ok(!approvalMessages.some(row=>row.user_id===u.FINANCE.id));
+ const before=approvalMessages.length;
+ await assert.rejects(s.act(u.ADMIN,'project.approval',{id:projectId,version:p.version,name:'Bank approval',status:'Submitted'}),e=>e.status===409);
+ assert.equal((await s.all('SELECT * FROM notifications WHERE entity_id=?',projectId)).length,before);
+ p=await get();await s.act(u.ADMIN,'project.tracking',{id:projectId,version:p.version,stepId:'site_survey',status:'Completed',quick:true});
+ assert.ok((await s.snapshot(u.MANAGER)).notifications.some(n=>n.message===`Customer: ${lead.name}\nSite Survey: Completed`));
+ p=await get();await s.act(u.ADMIN,'project.update',{id:projectId,version:p.version,status:'Completed'});
+ p=await get();assert.equal(p.status,'Completed');const completedAt=p.data.completedAt;assert.ok(completedAt);
+ for(const role of ['ADMIN','PARTNER','CUSTOMER','SALES','MANAGER','TECHNICAL','VERIFIER'])assert.ok((await s.snapshot(u[role])).projects.some(project=>project.id===projectId&&project.status==='Completed'));
+ assert.ok((await s.snapshot(u.MANAGER)).notifications.some(n=>n.message.includes(`Customer: ${lead.name}\nProject updated: Completed`)));
+ // Repeated completion does not rewrite the completion date; reopening exits the completed collection.
+ await s.act(u.ADMIN,'project.update',{id:projectId,version:p.version,status:'Completed'});p=await get();assert.equal(p.data.completedAt,completedAt);
+ await s.act(u.ADMIN,'project.update',{id:projectId,version:p.version,status:'Installation'});
+ assert.equal((await get()).data.completedAt,undefined);assert.ok(!(await s.snapshot(u.PARTNER)).projects.some(project=>project.id===projectId&&project.status==='Completed'));
+});
+
+test('customer-linked task notifications and reminders retain context without granting project access',async()=>{
+ const {s,u}=await setup();const {projectId}=await createProject(s,u);
+ const employee={...u.TECHNICAL,id:'other-tech',email:'other-tech@example.test',name:'Other technician'};
+ await s.run("INSERT INTO users(id,email,name,role,status,profile,created_at) VALUES(?,?,?,?,?,'{}',?)",employee.id,employee.email,employee.name,employee.role,'Active',new Date().toISOString());
+ const id=await s.act(u.ADMIN,'task.create',{projectId,title:'Follow up on approval',description:'Call the bank',assigneeId:employee.id,dueDate:'2000-01-01',priority:'High'});
+ let task=await s.one('SELECT * FROM records WHERE id=?',id);assert.equal(task.data.customerName,lead.name);assert.equal(task.data.projectId,projectId);
+ const assigned=await s.snapshot(employee);const notices=assigned.notifications.filter(n=>n.entity_id===id);
+ assert.equal(notices.length,2);assert.ok(notices.every(n=>n.message.startsWith(`Customer: ${lead.name}\nTask `)));
+ assert.ok(assigned.records.some(row=>row.id===id));assert.ok(!assigned.projects.some(row=>row.id===projectId));
+ await assert.rejects(s.act(employee,'task.update',{id,version:task.version,projectId:''}));
+ await s.act(employee,'task.update',{id,version:task.version,status:'In Progress'});
+ assert.ok((await s.snapshot(u.ADMIN)).notifications.some(n=>n.entity_id===id&&n.message===`Customer: ${lead.name}\nTask updated: Follow up on approval`));
+ task=await s.one('SELECT * FROM records WHERE id=?',id);await s.act(u.ADMIN,'task.update',{id,version:task.version,projectId:''});
+ task=await s.one('SELECT * FROM records WHERE id=?',id);assert.equal(task.data.customerName,'');assert.equal(task.data.projectId,'');
+ await assert.rejects(s.act(u.ADMIN,'task.create',{projectId:'missing',title:'Invalid',description:'',assigneeId:u.SALES.id,dueDate:'2000-01-01',priority:'Normal'}),e=>e.status===404);
+});
