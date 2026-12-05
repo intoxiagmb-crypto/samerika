@@ -17,8 +17,8 @@
 .workspace .eco-welcome h2{color:#fff;font-size:33px;line-height:1.25;letter-spacing:-.9px;margin:13px 0 10px;font-weight:700;overflow-wrap:anywhere}
 .workspace .eco-welcome h2>span{color:#ffd64a}
 .workspace .eco-welcome p{color:#e4efff;font-size:14px;line-height:1.65;margin:0}
-.workspace .eco-welcome button{display:inline-flex;align-items:center;gap:12px;padding:10px 17px;min-height:42px;border:1px solid #9de74c;border-radius:999px;background:#a5ed35;color:#12341e;font-size:12px;font-weight:750;margin-top:18px}
-.workspace .eco-welcome button:hover{background:#b9fa55}
+.workspace .eco-welcome button{display:inline-flex;align-items:center;gap:12px;padding:10px 17px;min-height:42px;border:1px solid #ff8500;border-radius:999px;background:#ff8500;color:#102b58;font-size:12px;font-weight:750;margin-top:18px}
+.workspace .eco-welcome button:hover{background:#ed7800;border-color:#ed7800}
 .workspace .eco-leaves{position:absolute;right:-7px;bottom:-10px;width:100px;height:140px;transform:rotate(-15deg);z-index:1;pointer-events:none}
 .workspace .eco-leaves i{position:absolute;width:47px;height:91px;border-radius:100% 0 100% 0;background:linear-gradient(140deg,#a6e337,#2c8b22);transform:rotate(-35deg);bottom:0;left:10px}
 .workspace .eco-leaves i:nth-child(2){left:44px;bottom:30px;transform:rotate(20deg)}
