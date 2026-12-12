@@ -206,6 +206,22 @@ public final class MainActivity extends Activity {
                     preparePdfShare(value);
                     return true;
                 }
+                if ("samerika:preview".equals(message)) {
+                    try {
+                        if (value == null || value.length() > 4096) throw new IllegalArgumentException();
+                        JSONObject data = new JSONObject(value);
+                        String id = data.getString("id");
+                        if (!id.matches("[A-Za-z0-9_-]{1,100}")) throw new IllegalArgumentException();
+                        String origin = Uri.parse(url).buildUpon().path("").clearQuery().fragment(null).build().toString();
+                        startActivity(new Intent(MainActivity.this, DocumentPreviewActivity.class)
+                            .putExtra("url", origin + "/api/files?id=" + Uri.encode(id) + "&preview=1")
+                            .putExtra("name", data.optString("name", "Document"))
+                            .putExtra("language", data.optString("language", "en"))
+                            .putExtra("agent", view.getSettings().getUserAgentString()));
+                        result.confirm("accepted");
+                    } catch (Exception e) { result.confirm("unavailable"); }
+                    return true;
+                }
                 if ("samerika:save".equals(message)) {
                     result.confirm("");
                     prepareExport(value);

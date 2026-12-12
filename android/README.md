@@ -20,7 +20,7 @@ The first build creates a release signing key in ignored `android/.signing/`. Se
 
 Transfer the APK to an Android device, open it and allow installation from the app used to open the file when Android prompts. Launch **Samerika Power**. Internet access is the only manifest permission; uploads use the Android file picker and CSV exports use the system save dialog. Session cookies stay in the app's WebView and are excluded from Android backups. External links open in their corresponding apps/browser. Only the HTTPS apex/www company domains stay inside the app; certificate failures are not bypassed.
 
-Includes Android Back, loading/error/retry UI, keyboard/system-bar insets, document uploads, authenticated downloads, new-tab links, A4 system printing and CSV exports up to 8 MB. Document **Preview** opens an authenticated viewer inside the workspace for PDF, JPEG and PNG files. PDFs render one page at a time with page and zoom controls using bundled PDF.js assets. **Download** alone saves the file through the existing Android download handler. Close or Android Back returns to the underlying record. This hosted fix applies to existing APKs after website deployment; no native rebuild or reinstall is needed. Capture a photo using the camera app first, then select it through the file picker. There are no offline business operations or push notifications.
+Includes Android Back, loading/error/retry UI, keyboard/system-bar insets, document uploads, authenticated downloads, new-tab links, A4 system printing and CSV exports up to 8 MB. In APK 1.0.5+, document **Preview** opens a native authenticated viewer for PDF, JPEG and PNG files. PDFs use Android PdfRenderer with page and zoom controls. **Download** alone saves the file to Downloads. Close or Android Back returns to the underlying record. Browsers and older APKs retain the PDF.js viewer. Install the new APK for the native preview fix. Capture a photo using the camera app first, then select it through the file picker. There are no offline business operations or push notifications.
 
 Before distribution, test on an Android device: home/enquiry, company/staff/partner login, Back, keyboard/form layout, upload a PDF/image, download a private document, print a quotation, save a CSV, open WhatsApp, and turn network off/on to check Retry. Use a test account for actions that create records. Compilation and signature checks do not replace these device checks.
 
@@ -100,3 +100,30 @@ users still download and install an Android update themselves.
 Validation: `python3 android/test_publish_release.py` checks upgrade publication,
 version reuse/rollback protection and latest-file consistency;
 `node scripts/verify-apk-release.mjs` checks the actual staged release.
+
+### Release 1.0.5 (versionCode 6): native document preview
+
+The recording showed multiple PDFs stuck on “Loading preview…” before PDF.js
+controls appeared. Chrome tests (including an APK user agent) did not reproduce
+the device failure; its exact WebView cause remains unconfirmed. This release
+bypasses that loader in the APK using Android's native PDF renderer. JPEG and PNG
+use a bounded native bitmap decoder. One page is rendered at a time off the UI
+thread, with a six-million-pixel bitmap limit, page/zoom controls, English/Hindi
+labels and explicit retry/access/password errors. Authenticated downloads have
+connection/read timeouts and a size limit; preview files stay in private cache
+and are deleted on close. No new permissions or external PDF service are used.
+
+The native bridge handles both the new Preview action and the existing hosted
+preview dialog, so installing 1.0.5 also works with the currently deployed website
+or cached bundles. Native Close/Back preserves the underlying project and scroll
+position. Website users keep their existing viewer. Install over the old app;
+the release uses the same signing key. Building stages the download locally;
+publishing the website download is a separate deployment.
+
+Validation: `node --test android/integration.test.mjs tests/files-preview.test.mjs`,
+`node tests/document-preview-browser.mjs`, the web build and signed Android build.
+The browser suite covers direct native handoff without file fetch/download/history
+changes, handoff from the existing hosted dialog, and unavailable-bridge fallback.
+These checks do not execute PdfRenderer on Android. No Android device/emulator was
+connected; verify native PDF/image rendering, page/zoom, Back, rotation, Retry,
+denied/password-protected files and Downloads on a device before distribution.

@@ -64,13 +64,35 @@ try{
   // The eye action shown in the recording, inside Project records, uses the same viewer.
   await go(projectId,'project','projects');await page.click('.detail-drawer button.document-preview-link[aria-label="Preview preview-test.pdf"]');await rendered();await page.click('[aria-label="Close preview"]');await closed();
  }
+ // New APKs use native preview without fetching, downloading, or changing history.
+ const integration=readFileSync(new URL('../android/app/src/main/assets/integration.js',import.meta.url),'utf8');
+ const installNative=()=>page.evaluate(script=>{
+  window.__previewCalls=[];
+  window.prompt=(message,payload)=>{window.__previewCalls.push({message,payload:JSON.parse(payload)});return 'accepted';};
+  (0,eval)(script);
+ },integration);
+ await go(projectId,'project','projects');await installNative();
+ const nativeRequests=fileRequests.length,nativeDownloads=downloads.length,nativeUrl=page.url();
+ await page.click('.detail-drawer button.document-preview-link[aria-label="Preview preview-test.pdf"]');
+ await page.waitForFunction(()=>window.__previewCalls.length===1);
+ assert.equal(await page.$('dialog.document-preview-dialog'),null);
+ assert.equal(fileRequests.length,nativeRequests);assert.equal(downloads.length,nativeDownloads);assert.equal(page.url(),nativeUrl);
+ const nativeCall=await page.evaluate(()=>window.__previewCalls[0]);
+ assert.equal(nativeCall.message,'samerika:preview');assert.equal(nativeCall.payload.id,pdfId);assert.equal(nativeCall.payload.language,'en');
+ // The same APK can take over an already-open dialog from the existing live bundle.
+ await go(pdfId);await open();await installNative();await closed();
+ assert.equal(await page.evaluate(()=>window.__previewCalls.length),1);
+ assert.ok(await page.$('.detail-drawer'),'Native handoff keeps the source record');
+ // A missing/unavailable native viewer keeps the browser fallback functional.
+ await go(pdfId);await page.evaluate(()=>{window.SamerikaNative={previewDocument:()=>false};});
+ await open();await rendered();await page.click('[aria-label="Close preview"]');await closed();
  // A denied file shows an error; it never opens/downloads the response.
  await go(pdfId);await page.setRequestInterception(true);
  const deny=r=>r.url().includes('/api/files?')&&r.url().includes('preview=1')?void r.respond({status:403,contentType:'application/json',body:'{"error":"Denied"}'}):void r.continue();
  page.on('request',deny);const before=downloads.length;await open();await page.waitForSelector('.document-preview-body [role="alert"]');assert.match(await page.$eval('.document-preview-body',el=>el.textContent),/do not have access/);assert.equal(downloads.length,before);await page.click('[aria-label="Close preview"]');await closed();page.off('request',deny);await page.setRequestInterception(false);
  await act('preference.language',{language:'hi'});await go(pdfId);await open();await rendered();assert.match(await page.$eval('.document-preview-header',el=>el.textContent),/पूर्वावलोकन/);await page.screenshot({path:`${output}/apk-hindi-pdf.png`});
  await page.keyboard.press('Escape');await closed();assert.deepEqual(errors,[]);
- console.log('PASS: desktop, mobile and APK user-agent PDF/image preview; page/zoom; Back/Escape; project eye; explicit downloads; denied access; Hindi; no preview downloads or runtime errors.');
+ console.log('PASS: desktop/mobile/older APK PDF/image previews; native APK handoff without fetch/download/history changes; live-bundle compatibility; unavailable bridge fallback; page/zoom; Back/Escape; explicit downloads; denied access; Hindi.');
 }catch(error){await page.screenshot({path:`${output}/failure.png`});throw error;}finally{
  if(originalLanguage)await act('preference.language',{language:originalLanguage});
  if(projectId){const p=(await snapshot()).projects.find(p=>p.id===projectId);if(p)await act('project.delete',{id:p.id,version:p.version});}

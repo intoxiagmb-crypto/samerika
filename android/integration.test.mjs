@@ -18,8 +18,10 @@ function setup(size = 100) {
     alert: value => calls.alerts.push(value),
   };
   const context = vm.createContext({
-    window, HTMLAnchorElement: Anchor, crypto, setTimeout, clearTimeout,
-    document: { addEventListener: (_, handler) => { calls.handler = handler; } },
+    window, HTMLAnchorElement: Anchor, crypto, setTimeout, clearTimeout, URL,
+    location: {href:'https://www.samerikapower.com/portal',origin:'https://www.samerikapower.com'},
+    MutationObserver: class {constructor(callback){calls.mutate=callback;}observe(){}},
+    document: { querySelector:()=>null, documentElement:{}, addEventListener: (_, handler) => { calls.handler = handler; } },
     fetch: url => { calls.fetches.push(url); return Promise.resolve({ blob: () => Promise.resolve({ size, type: 'text/csv' }) }); },
     FileReader: class { readAsDataURL() { this.result = 'data:text/csv;base64,YQ=='; this.onload(); } },
   });
@@ -86,4 +88,36 @@ test('native PDF preparation failure is surfaced without opening a link', async 
   await assert.rejects(promise, /Unable to prepare the PDF/);
   assert.equal(calls.prompts.length, 1);
   assert.equal(calls.events.size, 0);
+});
+
+test('native preview sends record identity and language without sharing or downloading', () => {
+  const {calls,window}=setup();
+  assert.equal(window.SamerikaNative.previewDocument({id:'DOCUMENT-123',name:'bill.pdf',language:'hi'}),true);
+  assert.equal(calls.prompts[0][0],'samerika:preview');
+  assert.deepEqual(JSON.parse(calls.prompts[0][1]),{id:'DOCUMENT-123',name:'bill.pdf',language:'hi'});
+  assert.equal(calls.fetches.length,0);
+  window.prompt=()=> 'unavailable';
+  assert.equal(window.SamerikaNative.previewDocument({id:'DOCUMENT-123'}),false);
+});
+
+test('already deployed viewer hands off once and closes only after native acceptance', () => {
+  for(const accepted of [true,false]){
+    const {calls,window,context}=setup();let closes=0;
+    const dialog={dataset:{},querySelector:selector=>selector.includes('a[download]')?{href:'https://www.samerikapower.com/api/files?id=DOCUMENT-123'}:selector.includes('button')?{click:()=>closes++}:{textContent:'bill.pdf'}};
+    context.document.querySelector=selector=>selector.startsWith('dialog')?dialog:{getAttribute:()=> 'hi'};
+    window.prompt=(...args)=>{calls.prompts.push(args);return accepted?'accepted':'unavailable';};
+    calls.mutate();calls.mutate();
+    assert.equal(calls.prompts.length,1);
+    assert.equal(JSON.parse(calls.prompts[0][1]).id,'DOCUMENT-123');
+    assert.equal(closes,accepted?1:0);
+    assert.equal(calls.fetches.length,0);
+  }
+});
+
+test('legacy preview handoff ignores cross-origin and non-file links', () => {
+  for(const href of ['https://example.test/api/files?id=DOCUMENT-123','https://www.samerikapower.com/api/business']){
+    const {calls,context}=setup();
+    context.document.querySelector=()=>({dataset:{},querySelector:()=>({href,click:()=>assert.fail('must not close')})});
+    calls.mutate();assert.equal(calls.prompts.length,0);
+  }
 });

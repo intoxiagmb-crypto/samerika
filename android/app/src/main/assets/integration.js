@@ -2,6 +2,7 @@
   if (window.__samerikaAndroid) return;
   window.__samerikaAndroid = true;
   window.SamerikaNative = {
+    previewDocument: options => window.prompt('samerika:preview', JSON.stringify(options)) === 'accepted',
     sharePdf: options => new Promise((resolve, reject) => {
       const id = crypto.randomUUID();
       let timer;
@@ -17,6 +18,25 @@
       if (accepted !== 'accepted') finish({detail:{id,error:'Unable to start PDF sharing.'}});
     })
   };
+  // Older hosted bundles already open this dialog. Hand it to the native viewer
+  // too, so installing the APK fixes Preview before the next website deployment.
+  const previewExistingDialog = () => {
+    const dialog = document.querySelector('dialog.document-preview-dialog[open]');
+    if (!dialog || dialog.dataset.nativePreviewHandled) return;
+    const link = dialog.querySelector('.document-preview-header a[download]');
+    const close = dialog.querySelector('.document-preview-header button');
+    if (!link || !close) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname !== '/api/files') return;
+    dialog.dataset.nativePreviewHandled = 'true';
+    if (window.SamerikaNative.previewDocument({
+      id: url.searchParams.get('id'),
+      name: dialog.querySelector('h2')?.textContent || 'Document',
+      language: document.querySelector('[data-crm-language]')?.getAttribute('data-crm-language') || 'en'
+    })) close.click();
+  };
+  new MutationObserver(previewExistingDialog).observe(document.documentElement, {childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+  previewExistingDialog();
   window.print = () => window.prompt('samerika:print', '');
   const exportAnchor = anchor => {
     if (!anchor || !anchor.hasAttribute('download') || !anchor.href.startsWith('blob:')) return false;
