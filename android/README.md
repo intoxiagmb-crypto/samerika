@@ -32,6 +32,14 @@ APK user-agent layouts. PDF.js worker, font and decoder assets are prepared by
 `predev`/`prebuild` and served locally; private documents are never sent to an
 external viewer. Physical Android WebView testing remains a separate check.
 
+Document navigation keeps the source project's scroll position and expanded
+sections. Deleting an opened document returns to its source project or document
+list; Back/Close also restores the list's search and status filters. A successful
+delete does not navigate again if Back was already pressed while saving. This is
+a hosted update for both website and existing APKs. Run
+`node tests/document-navigation-browser.mjs` against the local demo server to
+check these flows, cancellation, failed deletion and direct document links.
+
 Android references: [WebView](https://developer.android.com/develop/ui/views/layout/webapps/webview), [command-line packaging and signing](https://developer.android.com/build/building-cmdline), [signature verification](https://developer.android.com/tools/apksigner).
 
 Release 1.0.1 (versionCode 2) embeds the bridge during compilation, moves cookie persistence and CSV decoding off the UI thread, and cleans up popup WebViews. Renderer termination uses the existing error/retry screen. The release uses the same signing certificate as 1.0.0, so install it as an update to receive the native changes. The UI, permissions and trusted origins are unchanged.

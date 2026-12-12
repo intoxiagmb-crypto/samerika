@@ -7,7 +7,7 @@ type Props={kind:ConfirmationKind;question:string;target:string;description?:str
 export default function ActionConfirmation({kind,question,target,description,busy=false,error='',onCancel,onConfirm}:Props){
  const titleId=useId(),descriptionId=useId();const noButton=useRef<HTMLButtonElement>(null);const inFlight=useRef(false);
  const [pending,setPending]=useState(false),[localError,setLocalError]=useState('');const blocked=busy||pending;
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;noButton.current?.focus();return()=>{if(previous?.isConnected)previous.focus();};},[]);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;noButton.current?.focus({preventScroll:true});return()=>{if(previous?.isConnected)previous.focus({preventScroll:true});};},[]);
  useEffect(()=>{if(!blocked&&(error||localError))noButton.current?.focus();},[blocked,error,localError]);
  async function confirm(){if(busy||inFlight.current)return;inFlight.current=true;setPending(true);setLocalError('');try{await onConfirm();}catch{setLocalError('Could not complete this action. Please try again.');}finally{inFlight.current=false;setPending(false);}}
  return <CrmContent><div className="modal-backdrop action-confirm-backdrop" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget&&!blocked)onCancel();}}><section className={`action-confirmation confirmation-${kind}`} role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} aria-busy={blocked} onKeyDown={event=>{
