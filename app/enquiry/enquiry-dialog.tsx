@@ -6,13 +6,14 @@ import { Dialog } from 'radix-ui';
 import { X } from 'lucide-react';
 import EnquiryForm, { type EnquiryDefaults } from './enquiry-form';
 import { markEnquiryWelcomeSeen } from '@/lib/enquiry-welcome.mjs';
+import { isAndroidApp } from '@/lib/app-presentation.mjs';
 import MobileNavigation from '@/components/mobile-navigation';
 
-export default function EnquiryDialog({ intercepted = false, welcome = false, title = 'Get Free Solar Quote', ...defaults }: EnquiryDefaults & { intercepted?: boolean; welcome?: boolean; title?: string }) {
+export default function EnquiryDialog({ intercepted = false, welcome = false, title = 'Get Free Solar Quote', onClose, onReturnFocus, ...defaults }: EnquiryDefaults & { intercepted?: boolean; welcome?: boolean; title?: string; onClose?: () => void; onReturnFocus?: () => void }) {
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const close = () => intercepted ? router.back() : router.replace('/', { scroll: false });
+  const close = onClose || (() => intercepted ? router.back() : router.replace(isAndroidApp(navigator.userAgent) ? '/login' : '/', { scroll: false }));
   useEffect(() => { try { markEnquiryWelcomeSeen(window.sessionStorage); } catch { markEnquiryWelcomeSeen(undefined); } }, []);
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -34,7 +35,7 @@ export default function EnquiryDialog({ intercepted = false, welcome = false, ti
   }, []);
   return <Dialog.Root open onOpenChange={open => { if (!open) close(); }}>
     <Dialog.Overlay className="quote-enquiry-overlay"/>
-    <Dialog.Content ref={sheet} className={`quote-enquiry-sheet${welcome ? ' quote-enquiry-welcome' : ''}`} onOpenAutoFocus={event => { event.preventDefault(); heading.current?.focus(); }}>
+    <Dialog.Content ref={sheet} className={`quote-enquiry-sheet${welcome ? ' quote-enquiry-welcome' : ''}`} onCloseAutoFocus={event => { if (onReturnFocus) { event.preventDefault(); onReturnFocus(); } }} onOpenAutoFocus={event => { event.preventDefault(); heading.current?.focus(); }}>
       <div className="quote-enquiry-handle" aria-hidden="true"/>
       <Dialog.Close className="quote-enquiry-close" aria-label="Close enquiry"><X size={22}/></Dialog.Close>
       {welcome && <div className="quote-enquiry-welcome-art"><Image src="/images/samerika-rooftop-hero.webp" alt="Illustrative solar canopy on a home rooftop" fill sizes="(max-width: 700px) 1px, 480px"/><div><span>SAMERIKA POWER</span><strong>Solar for your home.<br/>A brighter tomorrow.</strong></div></div>}

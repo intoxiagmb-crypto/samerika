@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import { ArrowRight, ShieldCheck, Sun } from 'lucide-react';
 
 export default function SolarPlanner() {

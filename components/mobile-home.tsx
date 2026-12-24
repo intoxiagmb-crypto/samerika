@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import { Calculator, CalendarDays, House, Building2, Leaf, ShieldCheck, PanelsTopLeft, Headphones } from 'lucide-react';
 
 const actions = [

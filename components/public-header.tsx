@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useState} from 'react';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import {usePathname} from 'next/navigation';
 import {Bell, Download, Menu, X} from 'lucide-react';
 import Brand from './brand';

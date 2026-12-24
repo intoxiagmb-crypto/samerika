@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import {Building2, ClipboardCheck, FileText, Headphones, House, Leaf, PanelsTopLeft, Sun, Users} from 'lucide-react';
 import PublicHeader from '@/components/public-header';
 import '../home.css';

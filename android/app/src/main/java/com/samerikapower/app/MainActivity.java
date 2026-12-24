@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
         if (!trusted(url)) return false;
         String path = Uri.parse(url).getPath();
         return path != null && (path.equals("/login") || path.startsWith("/login/")
-            || path.equals("/portal") || path.startsWith("/quotation/") || path.startsWith("/api/"));
+            || path.equals("/enquiry") || path.equals("/portal") || path.startsWith("/quotation/") || path.startsWith("/api/"));
     }
 
     @Override public void onCreate(Bundle state) {

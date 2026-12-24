@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import { CalendarDays, Headphones, ClipboardList, MessageCircle } from 'lucide-react';
 import PublicHeader from '@/components/public-header';
 import AppPageHeading from '@/components/app-page-heading';

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import EnquiryNavigationProvider from '@/components/enquiry-navigation';
 import {AppearanceProvider,StandaloneAppearanceSwitch} from '@/components/appearance';
 import { appPresentationScript } from '@/lib/app-presentation.mjs';
 import SiteFooter from '@/components/site-footer';
@@ -23,4 +24,4 @@ import './dashboard-theme.css';
 import './appearance.css';
 import '@/components/document-preview.css';
 export const metadata:Metadata={title:'Samerika Power Private Limited — Solar energy solutions',description:'A connected solar workspace with dedicated partner and company portals. Manage requirements, quotations, installations and earnings.',icons:{icon:'/favicon.svg'}};
-export default function RootLayout({children,modal}:{children:React.ReactNode;modal:React.ReactNode}){return <html lang="en" suppressHydrationWarning><head><script id="samerika-app-presentation" dangerouslySetInnerHTML={{__html:appPresentationScript}}/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/></head><body id="site-top"><AppearanceProvider>{children}<SiteFooter/><MobileNavigation/>{modal}<StandaloneAppearanceSwitch/></AppearanceProvider></body></html>}
+export default function RootLayout({children,modal}:{children:React.ReactNode;modal:React.ReactNode}){return <html lang="en" suppressHydrationWarning><head><script id="samerika-app-presentation" dangerouslySetInnerHTML={{__html:appPresentationScript}}/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/></head><body id="site-top"><AppearanceProvider><EnquiryNavigationProvider>{children}<SiteFooter/><MobileNavigation/>{modal}<StandaloneAppearanceSwitch/></EnquiryNavigationProvider></AppearanceProvider></body></html>}

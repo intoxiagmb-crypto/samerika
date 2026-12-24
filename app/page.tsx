@@ -4,7 +4,7 @@ import HomeBannerCarousel from '@/components/home-banner-carousel';
 import PublicHeader from '@/components/public-header';
 import MobileHome from '@/components/mobile-home';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import SolarPlanner from '@/components/solar-planner';
 import SolarHomesCounter from '@/components/solar-homes-counter';
 import { ArrowRight, ArrowUpRight, Building2, Check, ClipboardCheck, FileText, House, Leaf, MessageCircle, PanelsTopLeft, ShieldCheck, Sun, Users, Headphones } from 'lucide-react';

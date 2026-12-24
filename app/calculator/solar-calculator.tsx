@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import Image from 'next/image';
 import { Calculator, Check, Leaf, Sun, RotateCcw } from 'lucide-react';
 

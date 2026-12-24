@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/enquiry-link';
 import { ArrowRight, ArrowUpRight, CheckCircle2, ClipboardCheck, FileText, Leaf, ShieldCheck, Sun } from 'lucide-react';
 import { startBannerRotation } from '@/lib/home-banner-rotation.mjs';
 import { useAndroidApp } from '@/hooks/use-android-app';

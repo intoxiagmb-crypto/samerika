@@ -181,11 +181,13 @@ test('public enquiry creates a new company lead without creating accounts or tru
  const {s,db,u}=await setup();const accounts=(await s.all('SELECT * FROM users')).length;
  assert.deepEqual(await submitPublicEnquiry(db,{...publicEnquiry,owner_id:u.PARTNER.id,partner_id:u.PARTNER.id,status:'Approved',capacity:99}),{ok:true});
  const l=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
- assert.equal(l.status,'New');assert.equal(l.data.source,'Website');assert.ok([u.SALES.id,u.MANAGER.id].includes(l.owner_id));assert.equal(l.partner_id,null);assert.equal(l.assigned_to,null);assert.equal(l.data.capacity,null);assert.equal(l.data.qualificationRequired,true);
+ assert.equal(l.status,'New');assert.equal(l.data.source,'Website');assert.equal(l.owner_id,u.ADMIN.id);assert.equal(l.partner_id,null);assert.equal(l.assigned_to,null);assert.equal(l.data.capacity,null);assert.equal(l.data.qualificationRequired,true);
  assert.equal((await s.all('SELECT * FROM users')).length,accounts);
- const snap=await s.snapshot(u.ADMIN);assert.equal(snap.notifications.some(n=>n.entity_id===l.id),false);assert.equal(snap.audit.find(a=>a.entity_id===l.id).actor_name,'Website visitor');
- assert.equal((await s.snapshot(u.PARTNER)).leads.length,0);assert.equal((await s.snapshot(u.SALES)).leads.length,1);
- for(const role of ['SALES','MANAGER'])assert.ok((await s.snapshot(u[role])).notifications.some(n=>n.entity_id===l.id));
+ const snap=await s.snapshot(u.ADMIN);assert.equal(snap.notifications.some(n=>n.entity_id===l.id),true);assert.equal(snap.audit.find(a=>a.entity_id===l.id).actor_name,'Website visitor');
+ assert.equal((await s.snapshot(u.PARTNER)).leads.length,0);assert.equal((await s.snapshot(u.SALES)).leads.length,0);
+ for(const role of ['SALES','MANAGER']){assert.equal((await s.snapshot(u[role])).notifications.some(n=>n.entity_id===l.id),false);await assert.rejects(s.act(u[role],'lead.update',{id:l.id,status:'Contacted'}),e=>e.status===403);}
+ await s.act(u.ADMIN,'lead.update',{id:l.id,status:'Assigned',assignedTo:u.SALES.id});
+ assert.ok((await s.snapshot(u.SALES)).notifications.some(n=>n.entity_id===l.id));
  for(const role of ['TECHNICAL','VERIFIER','FINANCE'])assert.equal((await s.snapshot(u[role])).leads.length,0);
  await assert.rejects(s.act(u.ADMIN,'project.create',{leadId:l.id}),/Confirm site details/);
  await s.act(u.SALES,'lead.update',{id:l.id,status:'Qualified',qualification:{address:'12 Solar Lane',city:l.data.city,state:'Rajasthan',pin:l.data.pin,capacity:3,system:'On-grid',finance:'Cash'}});
@@ -215,26 +217,47 @@ test('public enquiry reports unavailable intake when no active intake staff exis
  const s=new Business(db);assert.equal((await s.all('SELECT * FROM leads')).length,0);
 });
 
-test('inbound enquiries notify only active intake staff and keep agent referrals intact',async()=>{
+test('inbound enquiries notify admins, preserve referrals and require an explicit sales handoff',async()=>{
  const {s,db,u}=await setup();
  const id=await s.act(u.PARTNER,'lead.create',lead);
  const stored=await s.one('SELECT * FROM leads WHERE id=?',id);assert.equal(stored.partner_id,u.PARTNER.id);
- for(const role of ['SALES','MANAGER']){const snap=await s.snapshot(u[role]);assert.ok(snap.leads.some(l=>l.id===id));assert.ok(snap.notifications.some(n=>n.entity_id===id));}
- for(const role of ['ADMIN','PARTNER','CUSTOMER','TECHNICAL','VERIFIER','FINANCE'])assert.equal((await s.snapshot(u[role])).notifications.some(n=>n.entity_id===id),false);
- await s.act(u.ADMIN,'lead.update',{id,status:'Assigned',assignedTo:u.SALES.id});
+ assert.ok((await s.snapshot(u.PARTNER)).leads.some(l=>l.id===id));
+ assert.ok((await s.snapshot(u.ADMIN)).notifications.some(n=>n.entity_id===id));
+ for(const role of ['SALES','MANAGER']){const snap=await s.snapshot(u[role]);assert.equal(snap.leads.some(l=>l.id===id),false);assert.equal(snap.notifications.some(n=>n.entity_id===id),false);}
+ for(const role of ['PARTNER','CUSTOMER','TECHNICAL','VERIFIER','FINANCE'])assert.equal((await s.snapshot(u[role])).notifications.some(n=>n.entity_id===id),false);
+ await s.act(u.ADMIN,'lead.update',{id,status:'Assigned',assignedTo:u.SALES.id,version:stored.version});
  assert.equal((await s.snapshot(u.MANAGER)).leads.some(l=>l.id===id),false);
  assert.ok((await s.snapshot(u.SALES)).leads.some(l=>l.id===id));
+ assert.equal((await s.snapshot(u.SALES)).notifications.filter(n=>n.entity_id===id).length,1);
+ await assert.rejects(s.act(u.ADMIN,'lead.update',{id,status:'Assigned',assignedTo:u.SALES.id,version:stored.version}),e=>e.status===409);
+ assert.equal((await s.snapshot(u.SALES)).notifications.filter(n=>n.entity_id===id).length,1,'Stale handoff sends no duplicate notification');
  await s.run("UPDATE users SET status='Suspended' WHERE role IN ('SALES','MANAGER')");
- await assert.rejects(submitPublicEnquiry(db,publicEnquiry),e=>e.status===503);
- await assert.rejects(s.act(u.PARTNER,'lead.create',{...lead,mobile:'9876500001',email:'no-staff@example.test'}),e=>e.status===503);
- assert.equal((await s.all('SELECT * FROM leads')).length,1);
+ await submitPublicEnquiry(db,publicEnquiry);
+ await s.act(u.PARTNER,'lead.create',{...lead,mobile:'9876500001',email:'no-staff@example.test'});
+ assert.equal((await s.all('SELECT * FROM leads')).length,3,'Intake does not depend on active sales staff');
+ await s.run("UPDATE users SET status='Suspended' WHERE role='ADMIN'");
+ await assert.rejects(submitPublicEnquiry(db,{...publicEnquiry,mobile:'9876500002'}),e=>e.status===503);
+ await assert.rejects(s.act(u.PARTNER,'lead.create',{...lead,mobile:'9876500003',email:'no-admin@example.test'}),e=>e.status===503);
 });
-test('suspended staff receive no enquiry and old unassigned website leads reach the staff inbox',async()=>{
- const {s,db,u}=await setup();await s.run("UPDATE users SET status='Suspended' WHERE id=?",u.MANAGER.id);
+test('old website leads and their notifications stay private despite a legacy manager owner',async()=>{
+ const {s,db,u}=await setup();
  await submitPublicEnquiry(db,publicEnquiry);const l=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
- assert.deepEqual((await s.all('SELECT user_id FROM notifications WHERE entity_id=?',l.id)).map(n=>n.user_id),[u.SALES.id]);
- await s.run('UPDATE leads SET owner_id=? WHERE id=?',u.ADMIN.id,l.id);
- assert.ok((await s.snapshot(u.SALES)).leads.some(row=>row.id===l.id));
+ assert.deepEqual((await s.all('SELECT user_id FROM notifications WHERE entity_id=?',l.id)).map(n=>n.user_id),[u.ADMIN.id]);
+ await s.run('UPDATE leads SET owner_id=? WHERE id=?',u.MANAGER.id,l.id);
+ for(const role of ['SALES','MANAGER']){
+  await s.run('INSERT INTO notifications(id,user_id,message,entity_id,created_at) VALUES(?,?,?,?,?)',`old-${role}`,u[role].id,`New website enquiry from ${l.name}`,l.id,new Date().toISOString());
+  const snap=await s.snapshot(u[role]);assert.equal(snap.leads.some(row=>row.id===l.id),false);assert.equal(snap.notifications.some(row=>row.entity_id===l.id),false);
+  await assert.rejects(s.act(u[role],'project.create',{leadId:l.id}),e=>e.status===403);
+ }
+ const sales2=await s.user({userId:'sales2',email:'sales2@example.test',displayName:'Sales Two'});
+ await s.act(u.ADMIN,'user.update',{id:sales2.id,role:'SALES',status:'Active'});
+ await s.act(u.ADMIN,'lead.update',{id:l.id,status:'Assigned',assignedTo:u.SALES.id});
+ await assert.rejects(s.act(u.SALES,'lead.update',{id:l.id,assignedTo:sales2.id}),e=>e.status===403);
+ await s.act(u.ADMIN,'lead.update',{id:l.id,status:'Assigned',assignedTo:sales2.id});
+ assert.equal((await s.snapshot(u.SALES)).leads.some(row=>row.id===l.id),false);
+ assert.equal((await s.snapshot(u.SALES)).notifications.some(row=>row.entity_id===l.id),false);
+ assert.ok((await s.snapshot({...sales2,role:'SALES'})).leads.some(row=>row.id===l.id));
+ assert.equal((await s.snapshot(u.MANAGER)).leads.some(row=>row.id===l.id),false,'Legacy intake owner cannot regain access after assignment');
 });
 
 test('application tracking persists staff updates, protects roles and rejects stale changes',async()=>{
@@ -419,7 +442,9 @@ test('customer profile enforces assignment, field validation and duplicate conta
 
 test('editing a website contact does not require missing survey details or qualify the lead',async()=>{
  const {s,db,u}=await setup();await submitPublicEnquiry(db,{...publicEnquiry,email:'',pin:''});
- const before=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
+ const intake=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
+ await s.act(u.ADMIN,'lead.update',{id:intake.id,status:'Assigned',assignedTo:u.SALES.id});
+ const before=await s.one('SELECT * FROM leads WHERE id=?',intake.id);
  await s.act(u.SALES,'lead.profile',{id:before.id,version:before.version,name:'Corrected website name',email:'',address:'',state:'',pin:''});
  const after=await s.one('SELECT * FROM leads WHERE id=?',before.id);
  assert.equal(after.name,'Corrected website name');assert.equal(after.customer_email,'');assert.equal(after.data.qualificationRequired,true);assert.equal(after.data.capacity,null);
@@ -464,7 +489,9 @@ test('lead edits validate requirements and preserve access and duplicate-contact
 
 test('lead edits keep unconfirmed website requirements optional and allow returned leads to change',async()=>{
  const {s,db,u}=await setup();await submitPublicEnquiry(db,{...publicEnquiry,email:'',pin:''});
- const before=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
+ const intake=await s.one('SELECT * FROM leads WHERE mobile=?',publicEnquiry.mobile);
+ await s.act(u.ADMIN,'lead.update',{id:intake.id,status:'Assigned',assignedTo:u.SALES.id});
+ const before=await s.one('SELECT * FROM leads WHERE id=?',intake.id);
  await s.act(u.SALES,'lead.edit',{id:before.id,version:before.version,name:'Corrected website name',capacity:'',system:'',finance:''});
  const after=await s.one('SELECT * FROM leads WHERE id=?',before.id);
  assert.equal(after.data.capacity,null);assert.equal(after.data.system,'To be confirmed');assert.equal(after.data.finance,'To be confirmed');assert.equal(after.data.qualificationRequired,true);
@@ -1143,7 +1170,7 @@ test('customers can omit enquiry email while retaining signed-in ownership and c
  const {s,u}=await setup();
  const id=await s.act(u.CUSTOMER,'lead.create',{...lead,email:''});
  assert.equal((await s.one('SELECT * FROM leads WHERE id=?',id)).customer_email,u.CUSTOMER.email);
- assert.ok((await s.snapshot(u.CUSTOMER)).leads.some(item=>item.id===id));
+ assert.equal((await s.snapshot(u.CUSTOMER)).leads.some(item=>item.id===id),false,'Unassigned website intake is admin-only');
  const projectId=await s.act(u.ADMIN,'project.create',{leadId:id});
  assert.equal((await s.access(u.CUSTOMER,projectId)).lead.id,id);
  await assert.rejects(s.act(u.CUSTOMER,'lead.create',{...lead,mobile:'9876543412',email:'other@example.test'}),/signed-in email/);

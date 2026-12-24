@@ -127,3 +127,23 @@ changes, handoff from the existing hosted dialog, and unavailable-bridge fallbac
 These checks do not execute PdfRenderer on Android. No Android device/emulator was
 connected; verify native PDF/image rendering, page/zoom, Back, rotation, Retry,
 denied/password-protected files and Downloads on a device before distribution.
+
+### Release 1.0.6 (versionCode 7): admin enquiry intake
+
+Sign-in includes **Send a solar enquiry**. The native shell and hosted navigation
+allow `/enquiry`, including reload and Retry; direct enquiry Close returns to
+sign-in, while an overlay returns to its originating page. The form opens locally
+without a route request and keeps the existing keyboard-aware layout.
+
+Website and APK submissions use the same API. New public enquiries and intake
+notifications go to active administrators. Admins open a lead and choose **Assign
+lead** to hand it to an active salesperson. The assignee receives access and an
+assignment notification. Existing unassigned enquiries and old intake
+notifications are hidden from unassigned staff. Partner referral ownership and
+salespeople’s manually created leads remain intact.
+
+The signed APK is staged locally at `outputs/android/Samerika-Power.apk` and
+`public/downloads/Samerika-Power-1.0.6.apk`. Deploy the hosted changes and install
+this APK to enable the complete new entry flow. The APK continues to use the
+hosted company website; building it alone does not deploy server changes.
+Building the APK does not deploy the website. Physical-device verification is still needed.

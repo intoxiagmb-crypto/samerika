@@ -34,3 +34,5 @@
   .quote-enquiry-submit{min-height:52px;padding:13px 12px;font-size:16px;border-radius:12px}
   .quote-enquiry-location{gap:12px}
 }
+
+.enquiry-page-background{min-height:100dvh;background:var(--ui-soft,#eef1ff);padding:32px;color:var(--ui-blue-ink,#102b58);font-weight:700;letter-spacing:2px}

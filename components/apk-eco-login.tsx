@@ -1,4 +1,5 @@
 'use client';
+import EnquiryLink from '@/components/enquiry-link';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -91,6 +92,7 @@ export default function ApkEcoLogin({ portal = 'company' }: { portal?: Portal })
         {error && <p className="eco-login-error" role="alert">{error}</p>}
         <button className="eco-login-submit" disabled={busy} type="submit">{busy ? <LoaderCircle size={23} className="spin"/> : <LogIn size={23}/>} {busy ? 'Signing in…' : 'Login'}</button>
       </form>}
+      <p className="eco-login-contact"><EnquiryLink href="/enquiry">Send a solar enquiry</EnquiryLink></p>
       <p className="eco-login-contact">Need an account? Contact your company administrator.</p>
     </section>
     <footer className="eco-login-footer"><div><Leaf size={27}/><span>Clean energy</span></div><div><Zap size={27}/><span>Lower electricity bills</span></div><div><Earth size={27}/><span>Green future</span></div></footer>
