@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useAndroidApp } from './use-android-app';
+import { portalForLoginPath } from '@/lib/login-portals.mjs';
 import { portalDestination } from '@/lib/portal-destination';
 
 /** Restore/renew the HttpOnly server session, without storing passwords or tokens in JS. */
-export function useApkSession(mode: 'login' | 'workspace') {
+export function useApkSession(mode: 'login' | 'workspace', selectedPortal?: string) {
   const androidApp = useAndroidApp();
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState('');
@@ -26,7 +27,9 @@ export function useApkSession(mode: 'login' | 'workspace') {
       setChecking(true);
       setError('');
       try {
-        const response = await fetch('/api/auth/session', { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+        const expectedPortal = mode === 'login' ? portalForLoginPath(window.location.pathname) : null;
+        const sessionUrl = expectedPortal ? `/api/auth/session?portal=${expectedPortal}` : '/api/auth/session';
+        const response = await fetch(sessionUrl, { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
         if (disposed) return;
         if (response.status === 401) {
           loginRequired = mode === 'login';
@@ -70,7 +73,7 @@ export function useApkSession(mode: 'login' | 'workspace') {
       window.removeEventListener('online', resume);
       document.removeEventListener('visibilitychange', resume);
     };
-  }, [androidApp, mode, attempt]);
+  }, [androidApp, mode, attempt, selectedPortal]);
 
   return { checking, error, retry: () => setAttempt(value => value + 1) };
 }

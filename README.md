@@ -71,6 +71,8 @@ For an empty local workspace without demo accounts, run `npm run db:migrate`, th
 
 Passwords use salted scrypt hashes. Sessions use hashed random tokens, HttpOnly and SameSite=Lax cookies (Secure on HTTPS), a 12-hour expiry, rotation at login and revocation on logout/password reset. Suspended users lose access. Sign-in attempts are rate limited in the database. Incoming ChatGPT identity headers are not trusted for authentication.
 
+Admin, Team and Partner login forms enforce separate account roles on both the website and APK. Correct credentials submitted through the wrong portal are rejected; automatic role-discovery login requests are disabled. APK session restoration on a specific login page also checks its role. See [login portal behavior and tests](docs/login-portals.md).
+
 ## Verification
 
 ### Request performance

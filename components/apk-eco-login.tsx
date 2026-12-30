@@ -19,8 +19,8 @@ const portals = [
 
 export default function ApkEcoLogin({ portal = 'company' }: { portal?: Portal }) {
   const androidApp = useAndroidApp();
-  const session = useApkSession('login');
   const [selectedPortal, setSelectedPortal] = useState<Portal>(portal);
+  const session = useApkSession('login', selectedPortal);
   const [email, setEmail] = useState('');
   const [remember, setRemember] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -54,7 +54,7 @@ export default function ApkEcoLogin({ portal = 'company' }: { portal?: Portal })
     setBusy(true); setError('');
     const data = new FormData(event.currentTarget);
     try {
-      await signIn({ email: data.get('email'), password: data.get('password') });
+      await signIn({ email: data.get('email'), password: data.get('password'), portal: selectedPortal });
       try {
         if (remember) localStorage.setItem(rememberedEmailKey, String(data.get('email') || '').trim());
         else localStorage.removeItem(rememberedEmailKey);
@@ -77,11 +77,11 @@ export default function ApkEcoLogin({ portal = 'company' }: { portal?: Portal })
         setSelectedPortal(id);
         setError('');
         const next = portalDestination(new URLSearchParams(window.location.search).get('next'));
-        // These choices share the same authenticated sign-in flow. Update the
+        // Keep the selected role in the request and the URL. Update the
         // bookmark without remounting the artwork, inputs or scroll container.
         window.history.replaceState(null, '', next === '/portal' ? href : `${href}?next=${encodeURIComponent(next)}`);
       }}><Icon size={23}/><span>{label}</span></button>)}</nav>}
-      {session.checking ? <p className="eco-login-help" role="status"><LoaderCircle size={18} className="spin"/> Restoring your session…</p> : session.error ? <div className="eco-login-help" role="alert"><p>{session.error}</p><button type="button" className="eco-login-submit" onClick={session.retry}>Try again</button></div> : <form onSubmit={submit} aria-busy={busy}>
+      {session.checking ? <p className="eco-login-help" role="status"><LoaderCircle size={18} className="spin"/> Restoring your session…</p> : session.error ? <div className="eco-login-help" role="alert"><p>{session.error}</p><button type="button" className="eco-login-submit" onClick={session.retry}>Try again</button></div> : <form method="post" onSubmit={submit} aria-busy={busy}>
         <label className="eco-login-field"><span className="eco-login-sr">Email address</span><Mail size={22} aria-hidden="true"/><input name="email" type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="Email address" value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} disabled={busy}/></label>
         <div className="eco-login-field"><label htmlFor="eco-login-password" className="eco-login-sr">Password</label><LockKeyhole size={22} aria-hidden="true"/><input id="eco-login-password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="Password" required maxLength={256} disabled={busy}/><button type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={22}/> : <Eye size={22}/>}</button></div>
         <div className="eco-login-options"><label><input type="checkbox" checked={remember} onChange={event => {

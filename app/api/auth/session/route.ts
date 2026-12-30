@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie' };
   try {
     const token = readSessionCookie(request.headers.get('cookie') || '');
-    const user = token ? await sessionUser(getDatabase(), token) : null;
+    const user = token ? await sessionUser(getDatabase(), token, new URL(request.url).searchParams.get('portal')) : null;
     return Response.json({ authenticated: Boolean(user) }, { status: user ? 200 : 401, headers });
   } catch (error) {
     const result = errorResponse(error);
@@ -29,9 +29,11 @@ export async function POST(request: Request) {
   try {
     const token = readSessionCookie(request.headers.get('cookie') || '');
     const db = getDatabase();
-    const renewed = token ? await renewAppSession(db, token) : false;
+    const user = token ? await sessionUser(db, token, new URL(request.url).searchParams.get('portal')) : null;
+    if (!user) return Response.json({ authenticated: false }, { status: 401, headers });
+    const renewed = await renewAppSession(db, token);
     // Customers retain their original session policy but can restore a valid login.
-    const authenticated = renewed || Boolean(token && await sessionUser(db, token));
+    const authenticated = renewed || Boolean(await sessionUser(db, token, new URL(request.url).searchParams.get('portal')));
     if (renewed) headers.set('Set-Cookie', `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${APP_SESSION_SECONDS}${secureCookie(request) ? '; Secure' : ''}`);
     return Response.json({ authenticated }, { status: authenticated ? 200 : 401, headers });
   } catch (error) {
