@@ -1,0 +1,42 @@
+.partner-faq{position:relative;isolation:isolate;overflow:hidden;padding:40px 0 75px;background:linear-gradient(125deg,var(--ui-paper,#fff),var(--ui-soft,#f7faff) 65%,var(--ui-paper,#fff));color:var(--ui-ink,#09304e)}
+.partner-faq-inner{position:relative;z-index:1;display:grid;grid-template-columns:.53fr 1fr;gap:65px;align-items:start;width:min(1550px,90%);margin-inline:auto}
+.partner-faq-intro{min-width:0;padding-bottom:210px}
+.partner-faq-logo{width:255px;height:auto;margin-bottom:35px;background:#fff;border-radius:5px}
+.partner-faq-eyebrow{display:flex;align-items:center;gap:15px;font-size:13px;font-weight:750;letter-spacing:1.5px;line-height:1.7;color:var(--ui-blue-ink,#08335c)}
+.partner-faq-eyebrow i{height:3px;width:100px;background:#ff8500}
+.b2b-site .partner-faq-intro h2{font-size:clamp(40px,4.5vw,72px);font-weight:750;line-height:1.36;letter-spacing:-1.4px;color:var(--ui-blue-ink,#073154);margin:19px 0 34px}
+.partner-faq-intro h2 em{position:relative;display:inline-block;color:#ff7900;font-style:normal}
+.partner-faq-intro h2 em svg{position:absolute;left:3%;bottom:-16px;width:82%;height:23px}
+.b2b-site .partner-faq-intro>p{font-size:18px;line-height:1.85;font-weight:500;max-width:420px;color:var(--ui-ink,#173b5b);margin:0}
+.partner-faq-list{display:grid;gap:13px;padding-top:25px;min-width:0}
+.partner-faq-item{position:relative;min-width:0;background:var(--ui-paper,#fff);border:1px solid var(--ui-edge,#d7e2ee);border-radius:20px;box-shadow:0 5px 11px #123b5d09}
+.partner-faq-item>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:61px minmax(0,1fr) 24px;align-items:center;gap:22px;padding:12px 23px;border-radius:19px;min-height:86px;color:var(--ui-blue-ink,#073154);transition:background .2s}
+.partner-faq-item>summary::-webkit-details-marker{display:none}
+.partner-faq-item>summary:hover{background:var(--ui-soft,#f5f9fe)}
+.partner-faq-icon{display:grid;place-items:center;width:61px;height:58px;border-radius:13px;color:#084276;background:linear-gradient(140deg,#edf5fc,#e5edf5)}
+.partner-faq-icon-orange{background:linear-gradient(140deg,#fff5e9,#ffedda);color:#f78200}
+.partner-faq-question{position:relative;padding-left:22px;font-size:clamp(20px,1.7vw,28px);font-weight:750;line-height:1.5;letter-spacing:-.5px}
+.partner-faq-question:before{content:"";position:absolute;left:0;top:12%;height:76%;min-height:24px;width:3px;border-radius:3px;background:#ff8500}
+.partner-faq-chevron{transition:transform .2s;flex-shrink:0}
+.partner-faq-item[open]{background:var(--ui-soft,#f5f8fc);box-shadow:0 6px 14px #0d335513}
+.partner-faq-item[open]:before{content:"";position:absolute;top:15px;left:-5px;bottom:15px;width:6px;border-radius:7px 0 0 7px;background:#ff8500;z-index:-1}
+.partner-faq-item[open]>summary{background:linear-gradient(115deg,#063b70,#052955);color:#fff}
+.partner-faq-item[open] .partner-faq-chevron{transform:rotate(180deg)}
+.partner-faq-item[open] .partner-faq-icon{background:#fff;color:#f78200}
+.partner-faq-answer{padding:18px 29px 22px 128px}
+.b2b-site .partner-faq-answer p{font-size:16px;line-height:1.85;margin:0;color:var(--ui-ink,#23455f)}
+.partner-faq-answer>a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;color:var(--ui-blue-ink,#073154);margin-top:7px;text-decoration:underline;text-underline-offset:4px}
+.partner-faq-answer>a svg{transform:rotate(-90deg)}
+.partner-faq-rooftop{position:absolute;left:0;bottom:0;width:38%;height:285px;z-index:0;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,#000 50%,transparent 100%)}
+.partner-faq-rooftop img{object-fit:cover;object-position:50% 32%}
+.partner-faq-rooftop:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ui-paper,#fff),transparent 58%)}
+.partner-faq-rooftop>svg{position:absolute;left:0;bottom:0;width:100%;height:100px;z-index:1}
+.partner-faq-top-wave{position:absolute;right:0;top:0;width:28%;height:75px;z-index:0;pointer-events:none}
+.partner-faq-bottom-wave{position:absolute;right:0;bottom:0;width:28%;height:55px;z-index:0;pointer-events:none}
+html[data-theme=dark] .partner-faq-rooftop{opacity:.35}html[data-theme=dark] .partner-faq-icon{background:#263e58;color:#aecfff}html[data-theme=dark] .partner-faq-icon-orange{color:#ffaf59}html[data-theme=dark] .partner-faq-item[open] .partner-faq-icon{background:#edf5ff;color:#ce6400}
+@media(min-width:1650px){.partner-faq{padding-top:45px;padding-bottom:80px}.partner-faq-inner{gap:75px}.partner-faq-logo{width:275px;margin-bottom:36px}.partner-faq-eyebrow{font-size:15px}.b2b-site .partner-faq-intro>p{font-size:21px}.partner-faq-list{padding-top:20px;gap:15px}.partner-faq-item>summary{min-height:91px;padding:13px 25px;gap:24px;grid-template-columns:69px minmax(0,1fr) 27px}.partner-faq-icon{width:69px;height:62px}.partner-faq-icon svg{width:41px;height:41px}.partner-faq-question{font-size:28px}.partner-faq-answer{padding:19px 35px 24px 140px}.b2b-site .partner-faq-answer p{font-size:18px}.partner-faq-rooftop{height:310px}}
+@media(max-width:1150px){.partner-faq-inner{gap:35px;grid-template-columns:.5fr 1fr}.partner-faq-logo{width:220px}.partner-faq-eyebrow{font-size:11px;gap:10px;letter-spacing:1.2px}.partner-faq-eyebrow i{width:60px}.b2b-site .partner-faq-intro h2{font-size:46px}.b2b-site .partner-faq-intro>p{font-size:16px}.partner-faq-item>summary{grid-template-columns:49px minmax(0,1fr) 21px;gap:15px;padding:12px 17px;min-height:83px}.partner-faq-icon{width:49px;height:53px}.partner-faq-icon svg{width:31px;height:31px}.partner-faq-question{font-size:21px;padding-left:17px}.partner-faq-answer{padding:18px 23px 22px 98px}.b2b-site .partner-faq-answer p{font-size:15px}.partner-faq-rooftop{height:260px}}
+@media(max-width:800px){.partner-faq{padding:30px 0 55px}.partner-faq-inner{grid-template-columns:1fr;gap:28px}.partner-faq-intro{padding-bottom:0;max-width:600px}.partner-faq-logo{width:235px;margin-bottom:27px}.partner-faq-eyebrow{font-size:12px}.b2b-site .partner-faq-intro h2{font-size:48px;margin:17px 0 33px}.b2b-site .partner-faq-intro>p{font-size:17px;max-width:500px}.partner-faq-rooftop{bottom:auto;top:80px;left:auto;right:0;width:60%;height:280px;opacity:.25;mask-image:linear-gradient(90deg,transparent,#000)}.partner-faq-rooftop>svg{display:none}.partner-faq-list{padding-top:0;gap:12px}.partner-faq-item>summary{grid-template-columns:55px minmax(0,1fr) 24px;gap:17px;padding:13px 18px}.partner-faq-icon{width:55px;height:55px}.partner-faq-question{font-size:23px}.partner-faq-answer{padding:18px 25px 22px 108px}.b2b-site .partner-faq-answer p{font-size:16px}.partner-faq-top-wave{width:36%;height:50px}.partner-faq-bottom-wave{width:50%;height:38px}}
+@media(max-width:500px){.partner-faq-inner{width:90%;gap:26px}.partner-faq-logo{width:210px;margin-bottom:25px}.partner-faq-eyebrow{font-size:10px;letter-spacing:1.2px}.partner-faq-eyebrow i{width:75px}.b2b-site .partner-faq-intro h2{font-size:45px;letter-spacing:-1.1px}.b2b-site .partner-faq-intro>p{font-size:16px}.partner-faq-item{border-radius:16px}.partner-faq-item>summary{grid-template-columns:41px minmax(0,1fr) 19px;gap:11px;padding:13px 12px;border-radius:15px;min-height:83px}.partner-faq-icon{width:41px;height:47px;border-radius:10px}.partner-faq-icon svg{width:28px;height:28px}.partner-faq-question{font-size:20px;line-height:1.55;padding-left:13px;letter-spacing:-.3px}.partner-faq-question:before{width:2px}.partner-faq-chevron{width:19px}.partner-faq-answer{padding:17px 20px 21px}.b2b-site .partner-faq-answer p{font-size:15px;line-height:1.85}.partner-faq-top-wave{width:33%;height:36px}.partner-faq-rooftop{width:72%;height:280px;top:110px;opacity:.15}}
+@media(max-width:360px){.b2b-site .partner-faq-intro h2{font-size:40px}.partner-faq-item>summary{grid-template-columns:35px minmax(0,1fr) 17px;gap:8px;padding:12px 10px}.partner-faq-icon{width:35px;height:43px}.partner-faq-icon svg{width:25px;height:25px}.partner-faq-question{font-size:18px;padding-left:10px}.partner-faq-chevron{width:17px}.partner-faq-answer{padding:16px}.b2b-site .partner-faq-answer p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.partner-faq-chevron,.partner-faq-item>summary{transition:none}}

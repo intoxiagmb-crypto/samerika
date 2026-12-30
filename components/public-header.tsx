@@ -34,7 +34,10 @@ export default function PublicHeader({about = false, projects = false, programs 
       <a href="/downloads/Samerika-Power.apk" download><Download size={16} aria-hidden="true"/> Download APK</a>
       <Link href="/login" className="sh-nav-login">Sign in</Link>
     </nav>
-    <Link href="/enquiry?property=Residential&program=pm-surya-ghar" scroll={false} className="sh-button sh-primary sh-header-cta">Apply for Subsidy</Link>
+    <div className="sh-header-actions">
+      <Link href="/b2b-semrika" className="sh-button sh-b2b-button" aria-current={pathname?.startsWith('/b2b-semrika') ? 'page' : undefined} onClick={() => setMenu(false)}>Business Samerika</Link>
+      <Link href="/enquiry?property=Residential&program=pm-surya-ghar" scroll={false} className="sh-button sh-primary sh-header-cta">Apply for Subsidy</Link>
+    </div>
     <AppearanceSwitch/>
     <Link href="/portal?notifications=1" className="sh-mobile-notifications" aria-label="Open workspace notifications"><Bell size={21}/></Link>
     <button className="sh-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-controls="public-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>

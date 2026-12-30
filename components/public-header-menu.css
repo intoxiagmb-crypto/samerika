@@ -1,4 +1,24 @@
-/* Use the menu drawer before the navigation items crowd the header. */
+.sh-header .sh-header-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0}
+.sh-header .sh-b2b-button{min-height:44px;padding:10px 15px;font-size:13px;border:2px solid #ff8500;border-radius:9px;background:var(--ui-paper,#fff);color:var(--ui-blue-ink,#092d61);white-space:nowrap;box-shadow:none}
+.sh-header .sh-b2b-button:hover{background:var(--ui-amber-soft,#fff1dd);border-color:#e87500}
+.sh-header .sh-b2b-button[aria-current=page]{background:#ff8500;color:#092d61}
+.sh-header .sh-b2b-button:focus-visible{outline:3px solid #2089c8;outline-offset:3px}
+/* Keep all desktop links and the two adjacent actions in the original header. */
+@media (min-width:1421px){
+ .sh-header{padding-inline:max(2.5%,calc((100vw - 1740px)/2));gap:20px}
+ .sh-header .sh-navigation{gap:22px;align-items:center}
+ .sh-header .sh-navigation>a{font-size:14px;line-height:1.4;min-height:48px;padding-block:4px}
+ .sh-header .sh-nav-login{padding-left:22px}
+}
+@media (min-width:1421px) and (max-width:1600px){
+ .sh-header{gap:14px;padding-inline:2.5%}
+ .sh-header .brand.brand-link{width:170px}
+ .sh-header .sh-navigation{gap:17px}
+ .sh-header .sh-navigation>a{font-size:13.5px}
+ .sh-header .sh-header-actions{gap:8px}
+ .sh-header .sh-b2b-button{padding-inline:12px;font-size:12px}
+ .sh-header .sh-header-cta{padding-inline:12px;font-size:12px}
+}
 @media (min-width:951px) and (max-width:1420px){
  .sh-header .sh-navigation{display:none;position:absolute;left:0;right:0;top:100%;padding:20px 5%;background:var(--ui-paper, white);box-shadow:0 20px 30px #092d6115;border-bottom:1px solid var(--ui-edge, #dce7f3);flex-direction:column;align-items:stretch;gap:0}
  .sh-header .sh-navigation.is-open{display:flex}
@@ -6,4 +26,8 @@
  .sh-header .sh-nav-login{border-left:0}
  .sh-header .sh-header-cta{margin-left:auto}
  .sh-header .sh-menu{display:grid;place-items:center;width:38px;height:44px;color:var(--ui-blue-ink, #092d61);flex-shrink:0}
+}
+@media (max-width:500px){
+ .sh-header .sh-b2b-button{width:94px;white-space:normal;text-align:center;padding:7px 8px;font-size:12px;line-height:1.25}
+ .sh-header .brand.brand-link{width:clamp(100px,29vw,140px)}
 }

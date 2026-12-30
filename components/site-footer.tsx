@@ -23,6 +23,7 @@ export default function SiteFooter() {
           <Link href="/about">About Us</Link>
           <Link href="/projects">Projects</Link>
           <Link href="/programs">Programs</Link>
+          <Link href="/b2b-semrika">B2B Semrika</Link>
           <a href="/#solutions">Our offerings</a>
           <a href="/#solar-products">Solar products</a>
         </nav>
