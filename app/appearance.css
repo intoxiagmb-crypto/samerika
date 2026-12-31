@@ -28,7 +28,6 @@ html[data-theme] body .workspace-header .appearance-switch { width:40px; min-wid
   html[data-theme] body .workspace-header .crm-language { padding:3px; }
   html[data-theme] body .workspace-header .mobile-menu { min-width:34px; padding:6px; }
   html[data-theme] body .sh-header { gap:8px; }
-  html[data-theme] body .sh-header .sh-header-cta { display:none; }
   html[data-theme] body .sh-header .appearance-switch { margin-left:auto; }
 }
 html[data-theme][data-samerika-app="android"] body .samerika-home .sh-header { grid-template-columns:40px minmax(0,1fr) 40px 40px; }

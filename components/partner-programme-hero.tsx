@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, BadgeIndianRupee, Check, Handshake, Headphones, LayoutDashboard, Leaf, ShieldCheck, Sun, TrendingUp, UserRound, Users } from 'lucide-react';
 
 const highlights = [
-  'योग्य प्रोजेक्ट पर कमीशन',
+  'योग्य प्रोजेक्ट पर कमाई',
   'रेज़िडेंशियल, कमर्शियल और इंडस्ट्रियल सोलर',
   'मार्केटिंग सामग्री में सहयोग',
   'प्रोजेक्ट प्रक्रिया में मार्गदर्शन',
@@ -26,7 +26,7 @@ export default function PartnerProgrammeHero() {
       <div className="partner-hero-inner">
         <div className="partner-hero-content">
           <div className="partner-programme-label"><span>B2B</span><strong>SAMERIKA – BUSINESS PARTNER PROGRAM</strong></div>
-          <h1 id="partner-hero-title"><span>आपके संपर्क।<br/>सोलर की संभावनाएँ।</span><em>साथ बढ़ने का अवसर।</em></h1>
+          <h1 id="partner-hero-title"><span>आपका एक Referral, किसी के घर में सोलर</span><em>और आपकी कमाई का अवसर!</em></h1>
           <p>Samerika Power Private Limited के साथ बिज़नेस पार्टनर बनें। अपने परिचितों और ग्राहकों को सोलर से जोड़ें और योग्य प्रोजेक्ट पर कमाई के नए अवसर पाएं।</p>
           <div className="partner-hero-actions">
             <Link className="b2b-button partner-join" href="/b2b-semrika/enquiry"><Handshake size={23} aria-hidden="true"/>Become a Partner <ArrowRight size={21} aria-hidden="true"/></Link>
@@ -40,7 +40,7 @@ export default function PartnerProgrammeHero() {
         </div>
         <div className="partner-photo-content">
           <div className="partner-brand-badge"><Sun size={39} aria-hidden="true"/><div><strong>SAMERIKA POWER</strong><span>Powering Your Future</span></div></div>
-          <div className="partner-benefit-card"><ul>{highlights.map(text => <li key={text}><span><Check size={17} strokeWidth={3} aria-hidden="true"/></span><strong>{text}</strong></li>)}</ul><p>कमीशन कंपनी की स्वीकृत शर्तों के अनुसार।</p></div>
+          <div className="partner-benefit-card"><ul>{highlights.map(text => <li key={text}><span><Check size={17} strokeWidth={3} aria-hidden="true"/></span><strong>{text}</strong></li>)}</ul><p>कमाई कंपनी की स्वीकृत शर्तों के अनुसार।</p></div>
         </div>
       </div>
       <svg className="partner-hero-wave" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120C190 13 270 111 470 93C680 80 820 59 1000 0V120Z" fill="#ff8200" stroke="white" strokeWidth="4"/><path d="M260 120C520 113 784 112 1000 49V120Z" fill="#073e88" stroke="white" strokeWidth="4"/></svg>

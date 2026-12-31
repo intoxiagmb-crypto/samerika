@@ -15,8 +15,8 @@ export default function PartnerBenefits() {
     <div className="partner-benefits-rooftop" aria-hidden="true"><Image src="/images/solar-rooftop-feature.webp" alt="" fill sizes="(max-width: 700px) 70vw, 38vw"/><svg viewBox="0 0 600 90" preserveAspectRatio="none"><path d="M0 90C230 86 430 65 600 0V90Z" fill="#ff8500"/><path d="M0 90C250 90 450 82 600 24V90Z" fill="var(--benefits-paper)"/></svg></div>
     <div className="partner-benefits-inner">
       <div className="partner-benefits-heading">
-        <div className="partner-benefits-title-block"><span className="partner-benefits-eyebrow">A PARTNERSHIP THAT SUPPORTS YOU <i aria-hidden="true"/></span><h2 id="partner-benefits-title">आप आगे बढ़ें,<br/><em>हम साथ चलें।</em></h2><svg className="partner-benefits-underline" width="175" height="25" viewBox="0 0 175 25" aria-hidden="true"><path d="M1 24C34 0 102-3 174 8C107 3 46 13 1 24Z" fill="#0c953d"/></svg></div>
-        <p>ग्राहक से पहली बातचीत से लेकर प्रोजेक्ट की प्रगति तक, काम को व्यवस्थित रखने के लिए सहयोग, मार्केटिंग सामग्री और ज़रूरी जानकारी।</p>
+        <div className="partner-benefits-title-block"><span className="partner-benefits-eyebrow">Refer Kijiye, Reward Paiye! <i aria-hidden="true"/></span><h2 id="partner-benefits-title">सोलर ग्राहक से मिलवाइए,<br/><em>Referral का लाभ पाइए!</em></h2><svg className="partner-benefits-underline" width="175" height="25" viewBox="0 0 175 25" aria-hidden="true"><path d="M1 24C34 0 102-3 174 8C107 3 46 13 1 24Z" fill="#0c953d"/></svg></div>
+        <p>आप हमें ऐसे लोगों से जोड़िए जिन्हें सोलर लगवाना है। ग्राहक को मिलेगा बेहतर सोलर समाधान और आपको मिलेगा कंपनी की Referral Policy के अनुसार लाभ।</p>
       </div>
       <div className="partner-benefits-grid">{benefits.map(({ icon: Icon, tone, title, text }, index) => <article className={`partner-benefit-tile benefit-${tone}`} key={title} aria-labelledby={`partner-benefit-${index + 1}`}>
         <span className="partner-benefit-number" aria-hidden="true">0{index + 1}</span>

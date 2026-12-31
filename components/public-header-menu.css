@@ -3,6 +3,7 @@
 .sh-header .sh-b2b-button:hover{background:var(--ui-amber-soft,#fff1dd);border-color:#e87500}
 .sh-header .sh-b2b-button[aria-current=page]{background:#ff8500;color:#092d61}
 .sh-header .sh-b2b-button:focus-visible{outline:3px solid #2089c8;outline-offset:3px}
+.sh-header .sh-navigation>.sh-business-nav-link,.sh-header .sh-menu-dots,.sh-header .sh-mobile-appearance{display:none}
 /* Keep all desktop links and the two adjacent actions in the original header. */
 @media (min-width:1421px){
  .sh-header{padding-inline:max(2.5%,calc((100vw - 1740px)/2));gap:20px}
@@ -27,7 +28,19 @@
  .sh-header .sh-header-cta{margin-left:auto}
  .sh-header .sh-menu{display:grid;place-items:center;width:38px;height:44px;color:var(--ui-blue-ink, #092d61);flex-shrink:0}
 }
-@media (max-width:500px){
- .sh-header .sh-b2b-button{width:94px;white-space:normal;text-align:center;padding:7px 8px;font-size:12px;line-height:1.25}
- .sh-header .brand.brand-link{width:clamp(100px,29vw,140px)}
+@media (max-width:700px){
+ .sh-header .sh-header-actions{display:flex}
+ .sh-header .sh-header-actions .sh-b2b-button{display:none}
+ .sh-header .sh-navigation>.sh-business-nav-link{display:block;color:var(--ui-blue-ink,#092d61);font-weight:700}
+ .sh-header .sh-menu-bars{display:none}
+ .sh-header .sh-menu-dots{display:block}
+ .sh-header .sh-menu{width:44px;min-height:44px}
+ .sh-header .sh-navigation{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+ html:not([data-samerika-app="android"]) body .sh-header{padding-inline:12px;gap:6px}
+ html:not([data-samerika-app="android"]) body .sh-header .brand.brand-link{width:clamp(112px,35vw,162px);flex-shrink:1;min-width:0}
+ html:not([data-samerika-app="android"]) body .sh-header .sh-header-cta{display:inline-flex;width:clamp(112px,33vw,132px);min-height:44px;padding:9px 10px;font-size:11px;line-height:1.35}
+ html:not([data-samerika-app="android"]) body .sh-header>.appearance-switch{display:none}
+ html:not([data-samerika-app="android"]) body .sh-header .sh-mobile-appearance{display:block;padding-top:12px}
+ .sh-mobile-appearance .appearance-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+ html[data-samerika-app="android"] body .sh-header .sh-header-actions{display:none}
 }

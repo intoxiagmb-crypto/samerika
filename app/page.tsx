@@ -1,6 +1,7 @@
 import HomeFaqs from '@/components/home-faqs';
 import HomeEnquiryPopup from '@/components/home-enquiry-popup';
 import HomeBannerCarousel from '@/components/home-banner-carousel';
+import HomeReferral from '@/components/home-referral';
 import PublicHeader from '@/components/public-header';
 import MobileHome from '@/components/mobile-home';
 import Image from 'next/image';
@@ -48,6 +49,7 @@ export default function HomePage() {
     <MobileHome/>
 
     <HomeBannerCarousel/>
+    <HomeReferral/>
 
     <section className="sh-highlights" id="solar-highlights" aria-labelledby="highlights-heading">
       <h2 id="highlights-heading">Powering more homes <span>with solar.</span></h2>

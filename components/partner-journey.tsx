@@ -3,7 +3,7 @@ import { ArrowRight, ChartNoAxesCombined, FilePenLine, Handshake, IndianRupee, S
 
 const steps = [
   { icon: FilePenLine, title: 'इंक्वायरी भेजें', text: 'अपना नाम, संपर्क, कार्यक्षेत्र और पार्टनरशिप में रुचि बताएं। आपका आवेदन कंपनी टीम तक पहुँचेगा।' },
-  { icon: UsersRound, title: 'टीम से बात करें', text: 'काम करने का तरीका, पात्रता, कमीशन की दरें और भुगतान की शर्तें समझें। आवश्यक विवरण और KYC पूरा करें।' },
+  { icon: UsersRound, title: 'टीम से बात करें', text: 'काम करने का तरीका, पात्रता, कमाई की दरें और भुगतान की शर्तें समझें। आवश्यक विवरण और KYC पूरा करें।' },
   { icon: Handshake, title: 'पार्टनर के रूप में जुड़ें', text: 'कंपनी से अकाउंट मिलने और सक्रिय होने के बाद अपने संपर्कों के इच्छुक ग्राहकों की लीड दर्ज करें।' },
   { icon: ChartNoAxesCombined, title: 'प्रगति और कमाई देखें', text: 'डैशबोर्ड से प्रोजेक्ट पर नज़र रखें। प्रोजेक्ट पूरा होने और शर्तें पूरी होने पर स्वीकृत कमाई प्राप्त करें।' },
 ];
@@ -23,7 +23,7 @@ export default function PartnerJourney() {
         <h3>{title}</h3><p>{text}</p>
         {index < steps.length - 1 && <span className="partner-journey-next" aria-hidden="true"><ArrowRight size={28} strokeWidth={2.2}/></span>}
       </li>)}</ol>
-      <aside className="partner-journey-policy" aria-label="पार्टनरशिप की शर्तें"><span className="partner-journey-shield"><ShieldCheck size={45} strokeWidth={1.8} aria-hidden="true"/></span><h3>स्पष्ट शर्तें,<br/>{' '}बेहतर साझेदारी।</h3><p>कमीशन, उपहार, पात्रता और भुगतान कंपनी की स्वीकृत नीति के अनुसार होंगे। जुड़ने से पहले लागू दरें और शर्तें टीम से जानें। इंक्वायरी भेजना पार्टनरशिप की स्वीकृति नहीं है।</p></aside>
+      <aside className="partner-journey-policy" aria-label="पार्टनरशिप की शर्तें"><span className="partner-journey-shield"><ShieldCheck size={45} strokeWidth={1.8} aria-hidden="true"/></span><h3>स्पष्ट शर्तें,<br/>{' '}बेहतर साझेदारी।</h3><p>कमाई, उपहार, पात्रता और भुगतान कंपनी की स्वीकृत नीति के अनुसार होंगे। जुड़ने से पहले लागू दरें और शर्तें टीम से जानें। इंक्वायरी भेजना पार्टनरशिप की स्वीकृति नहीं है।</p></aside>
     </div>
   </section>;
 }
