@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Dialog } from 'radix-ui';
-import { ArrowRight, Handshake, House, IndianRupee, ShieldCheck, UsersRound, X } from 'lucide-react';
+import { ArrowRight, Handshake, IndianRupee, ShieldCheck, UsersRound, X } from 'lucide-react';
 import { markEnquiryWelcomeSeen } from '@/lib/enquiry-welcome.mjs';
 import './home-referral.css';
 
@@ -30,15 +31,14 @@ export default function HomeReferral() {
         <div className="sh-referral-copy">
           <span className="sh-referral-label"><Handshake size={20} aria-hidden="true"/> REFER KIJIYE, REWARD PAIYE!</span>
           <h2 id="home-referral-heading">आपका एक Referral,<br/>किसी के घर में सोलर और <em>आपकी कमाई का अवसर!</em></h2>
-          <p>सोलर ग्राहक से मिलवाइए, Referral का लाभ पाइए! आप भी हमारे पार्टनर / एजेंट बनकर अपने परिचितों को सोलर से जोड़ सकते हैं।</p>
+          <p>सोलर ग्राहक से मिलवाइए, Referral का लाभ पाइए! आप भी हमारे पार्टनर बनकर अपने परिचितों को सोलर से जोड़ सकते हैं।</p>
           <Dialog.Trigger className="sh-referral-button">पार्टनर बनें · जानें कैसे <ArrowRight size={19} aria-hidden="true"/></Dialog.Trigger>
           <small>लाभ कंपनी की Referral Policy और पात्र प्रोजेक्ट की स्वीकृति के अनुसार।</small>
         </div>
-        <div className="sh-referral-visual" aria-hidden="true">
-          <div><UsersRound/><span>आपका Referral</span></div><ArrowRight className="sh-referral-connector"/>
-          <div><House/><span>सोलर समाधान</span></div><ArrowRight className="sh-referral-connector"/>
-          <div><IndianRupee/><span>कमाई का अवसर</span></div>
-        </div>
+        <figure className="sh-referral-partners">
+          <Image src="/images/solar-referral-partners.webp" alt="सोलर पैनल वाले घर के सामने हाथ मिलाते दो पार्टनर का चित्रण" width={1000} height={1000} sizes="(max-width: 700px) 85vw, (max-width: 900px) 480px, (max-width: 1422px) 36vw, 480px"/>
+          <figcaption><Handshake size={21} aria-hidden="true"/><span>साथ जुड़ें. सोलर आगे बढ़ाएँ.</span></figcaption>
+        </figure>
       </div>
       <Dialog.Portal>
         <Dialog.Overlay className="sh-referral-overlay"/>
@@ -51,7 +51,7 @@ export default function HomeReferral() {
           <ol className="sh-referral-steps">{steps.map(({ icon: Icon, title, text }, index) => <li key={title}><span><Icon size={21} aria-hidden="true"/></span><div><h3>{index + 1}. {title}</h3><p>{text}</p></div></li>)}</ol>
           <p className="sh-referral-policy"><ShieldCheck size={20} aria-hidden="true"/><span>दरें, पात्रता और भुगतान की शर्तें जुड़ने से पहले टीम से जानें। केवल Referral भेजने पर भुगतान तय नहीं होता।</span></p>
           <div className="sh-referral-dialog-actions">
-            <Link href="/b2b-semrika/enquiry" className="sh-referral-button" onClick={() => setOpen(false)}>पार्टनर / एजेंट बनें <ArrowRight size={18} aria-hidden="true"/></Link>
+            <Link href="/b2b-semrika/enquiry" className="sh-referral-button" onClick={() => setOpen(false)}>पार्टनर बनें <ArrowRight size={18} aria-hidden="true"/></Link>
             <Link href="/b2b-semrika" onClick={() => setOpen(false)}>पूरी जानकारी देखें</Link>
           </div>
         </Dialog.Content>

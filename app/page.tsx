@@ -49,7 +49,6 @@ export default function HomePage() {
     <MobileHome/>
 
     <HomeBannerCarousel/>
-    <HomeReferral/>
 
     <section className="sh-highlights" id="solar-highlights" aria-labelledby="highlights-heading">
       <h2 id="highlights-heading">Powering more homes <span>with solar.</span></h2>
@@ -165,6 +164,8 @@ export default function HomePage() {
         <figcaption><Leaf size={16} aria-hidden="true"/> Solar installation team · Illustration</figcaption>
       </figure>
     </section>
+
+    <HomeReferral/>
 
     <section className="sh-section sh-answers" id="faqs" aria-labelledby="answers-heading">
       <div className="sh-answers-intro"><span className="sh-eyebrow">GOOD QUESTIONS. CLEAR ANSWERS.</span><h2 id="answers-heading">A little clarity.<br/><em>A confident start.</em></h2><p>From your first enquiry to following your project, here’s what helps to know.</p>
